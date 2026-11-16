@@ -11,3 +11,7 @@ export type { RenderElement, RenderNode } from './render';
 export { isEmptyDoc, toPlainText } from './text';
 export { isPageInk, parseColor } from './color';
 export { safeUrl } from './url';
+export { markdownToDoc } from './markdownIn';
+export type { MarkdownImportOptions } from './markdownIn';
+export { docToMarkdown } from './markdownOut';
+export type { MarkdownExportOptions } from './markdownOut';

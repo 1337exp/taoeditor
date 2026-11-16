@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Markdown, on request.** `docToMarkdown(doc, { profile? })` and `markdownToDoc(markdown, profile?, { softBreaks? })` in `@1337exp/taoeditor/core`: CommonMark with GFM tables and strikethrough, a hand-written reader and writer with no dependency, DOM-free and tree-shakeable. Text is escaped so that it reads back as the same text; the result of `markdownToDoc` is already canonical for the profile (what the profile lacks degrades like in `normalizeDoc`), and broken Markdown becomes text, never an error. Colour, background, size, underline, superscript, subscript, spoiler, alignment and indents are dropped on export (the text stays), a mention becomes `@name`. This is an explicit API only: **the editor still converts nothing when you type or paste.**
+
 ## 0.2.1
 
 - **A skill for assistants.** `skills/taoeditor` (`SKILL.md` and `references/api.md`, `references/recipes.md`) ships with the package, the way TaoUI and TaoUX ship theirs: setup, the rules that keep an app right (store the document, never HTML; `normalizeDoc` at the gate; the same profile everywhere; a mention `id` is a claim), what each ready profile has, the props, events and the engine handle, and recipes for a comment box, a chat, an article, a server and your own profile. No code changes.
