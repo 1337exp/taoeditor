@@ -76,5 +76,5 @@ Set `--te-*` variables for the look. The viewer `TaoEditorView` needs no TaoUI e
 - A different profile in the viewer than the author had: the viewer hides what its profile does not allow (a wider `article` default is used for showing).
 - Trusting a mention `id` from the document.
 - Putting the stored JSON or its text through `v-html`: render with the viewer or `toHtml`.
-- Expecting Markdown to turn into formatting: it never does.
+- Expecting typing or pasting to convert Markdown. For an explicit import, pass `markdownToDoc(markdown, profile)` to the editor as its document.
 - Wrapping the editor in an element with `overflow: hidden` and using `sticky`: sticky needs a scrolling ancestor that is the page or the container you mean.

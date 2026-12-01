@@ -51,6 +51,8 @@ Event `mention(id)`: a mention was clicked. Mentions are plain text unless somet
 - `normalizeDoc(input, profile) → { doc, issues }` — the gate. Never throws.
 - `toHtml(doc, profile?)`, `toRenderTree`, `serializeTree` — safe HTML / a render tree.
 - `toPlainText(doc)`, `isEmptyDoc(doc)`, `emptyDoc()`.
+- `markdownToDoc(markdown, profile?, { softBreaks? })` imports CommonMark with GFM tables and strikethrough into a normalized document. `softBreaks` defaults to `'break'` and accepts `'space'`.
+- `docToMarkdown(input, { profile? })` normalizes the input and exports Markdown in the same dialect. Both functions default to the `article` profile. Markdown export drops formatting that the dialect cannot represent, such as colour and alignment.
 - `PROFILES`, `resolveProfile`, `withoutFeatures(base, { marks, nodes, features })`, `defineProfile({ name, nodes, marks, features?, spaced? })`.
 - Names: marks `link bold italic underline strike superscript subscript size color background spoiler code`; nodes `paragraph heading
   blockquote codeBlock bulletList orderedList listItem hardBreak mention table tableRow tableCell tableHeader` (taking `table` away takes its
@@ -62,8 +64,9 @@ Event `mention(id)`: a mention was clicked. Mentions are plain text unless somet
 For your own toolbar or your own framework. Options: `profile`, `doc`, `submit`, `mentions`, `placeholder`, `class`, `label`, `readOnly`,
 `onChange`, `onSend`, `onUpdate`. The handle: `getDoc`, `setDoc`, `clear`, `isEmpty`, `issues` (must stay empty), `toggleMark`,
 `isMarkActive`, `setLink`, `setColor`/`colorOf`, `setSize`/`sizeOf`, `setAlign`/`alignOf`, `setBlockStyle`/`blockStyleAt`, `toggleList`,
-`toggleQuote`, `toggleCodeBlock`, `indent`/`outdent`, `isBlockActive`, `clearFormatting`, `insertMention`, `insertText`, `insertTable`,
-`inTable`, `tableCommand`/`canTableCommand`, `undo`/`redo`, `focus`, `destroy`. Commands return `false` when they do not apply.
+`toggleQuote`, `toggleCodeBlock`, `indent`/`outdent`, `canIndent`/`canOutdent`, `isBlockActive`, `clearFormatting`, `insertMention`,
+`insertText`, `insertTable`, `inTable`, `tableCommand`/`canTableCommand`, `undo`/`redo`, `canUndo`/`canRedo`, `focus`, `destroy`.
+Commands return `false` when they do not apply.
 
 ## Limits (the model)
 

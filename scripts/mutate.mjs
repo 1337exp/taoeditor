@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const TEST = 'npx vitest run';
-const COPY = ['src', 'tests', 'package.json', 'tsconfig.json', 'vitest.config.ts'];
+const COPY = ['src', 'tests', 'scripts', 'package.json', 'tsconfig.json', 'vitest.config.ts'];
 
 const [projectArg, mutationsArg, workArg] = process.argv.slice(2);
 if (!projectArg || !mutationsArg) {
@@ -33,6 +33,16 @@ mkdirSync(work, { recursive: true });
 for (const f of COPY) if (existsSync(join(project, f))) cpSync(join(project, f), join(work, f), { recursive: true });
 symlinkSync(join(project, 'node_modules'), join(work, 'node_modules'), 'junction'); // 'junction' needs no admin rights on Windows
 
+const runTests = () => execSync(TEST, { cwd: work, stdio: 'pipe', timeout: 120_000 });
+try {
+    runTests();
+} catch (error) {
+    console.error('The unchanged copy must pass before testing mutations.');
+    process.stderr.write(error.stdout ?? '');
+    process.stderr.write(error.stderr ?? '');
+    process.exit(2);
+}
+
 let bad = 0;
 for (const [name, file, from, to] of mutations) {
     const path = join(work, file);
@@ -45,13 +55,21 @@ for (const [name, file, from, to] of mutations) {
     writeFileSync(path, original.replace(from, to));
     let caught = false;
     try {
-        execSync(TEST, { cwd: work, stdio: 'pipe', timeout: 120_000 });
-    } catch {
+        runTests();
+    } catch (error) {
+        if (error.status !== 1) {
+            console.error(`Test command failed to run for mutation: ${name}`);
+            process.exitCode = 2;
+            break;
+        }
         caught = true;
+    } finally {
+        writeFileSync(path, original);
     }
-    writeFileSync(path, original);
     console.log(`${caught ? 'caught   ' : 'SURVIVED '}${name}`);
     if (!caught) bad++;
 }
-console.log(bad === 0 ? '\nall mutants caught' : `\n${bad} mutant(s) survived or failed to apply`);
-process.exit(bad === 0 ? 0 : 1);
+if (process.exitCode !== 2) {
+    console.log(bad === 0 ? '\nall mutants caught' : `\n${bad} mutant(s) survived or failed to apply`);
+    process.exitCode = bad === 0 ? 0 : 1;
+}

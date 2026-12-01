@@ -52,7 +52,7 @@ function send(doc: Doc): void {
 }
 
 function mentioned(id: string): void {
-    toast().info().message(t('common.mention', [id]));
+    toast.info(t('common.mention', [id]));
 }
 </script>
 

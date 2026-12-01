@@ -1,26 +1,23 @@
 <script setup lang="ts">
-import { TaoSegmented, TaoSegmentedOption, TaoTabs, TaoThemeToggle } from '@1337exp/taoui';
+import { TaoHosts, TaoSegmented, TaoSegmentedOption, TaoTabs, TaoThemeToggle, type TaoModeChoice } from '@1337exp/taoui';
 import { computed, ref } from 'vue';
-import { i18n, locale, t } from './i18n';
+import { i18n, locale, setLanguage, t } from './i18n';
 import ArticleDemo from './sections/ArticleDemo.vue';
 import ChatDemo from './sections/ChatDemo.vue';
 import CommentsDemo from './sections/CommentsDemo.vue';
 import FeaturesDemo from './sections/FeaturesDemo.vue';
-import { mode, type Mode } from './theme';
+import { mode } from './theme';
 
 const tab = ref('comments');
 const tabs = computed(() => [
-    { value: 'comments', label: t('tabs.comments') },
-    { value: 'chat', label: t('tabs.chat') },
-    { value: 'article', label: t('tabs.article') },
-    { value: 'features', label: t('tabs.features') },
+    { id: 'comments', label: t('tabs.comments') },
+    { id: 'chat', label: t('tabs.chat') },
+    { id: 'article', label: t('tabs.article') },
+    { id: 'features', label: t('tabs.features') },
 ]);
 
-function setMode(next: Mode): void {
-    mode.value = next;
-}
-function setLanguage(code: string | number | boolean | undefined): void {
-    if (typeof code === 'string' && (i18n.codes as readonly string[]).includes(code)) i18n.setLocale(code as (typeof i18n.codes)[number]);
+function setMode(next: TaoModeChoice): void {
+    if (next !== 'system') mode.value = next;
 }
 </script>
 
@@ -46,5 +43,6 @@ function setLanguage(code: string | number | boolean | undefined): void {
         <ChatDemo v-show="tab === 'chat'" />
         <ArticleDemo v-show="tab === 'article'" />
         <FeaturesDemo v-show="tab === 'features'" />
+        <TaoHosts />
     </main>
 </template>

@@ -159,12 +159,14 @@ describe('TaoEditor', () => {
         await nextTick();
         input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
         await nextTick();
+        expect(input.getAttribute('aria-invalid')).toBe('true');
         expect(m.host.querySelector('.tao-editor-link-error')?.textContent).toContain('http');
         expect(runs(e)).toEqual([['site', '']]);
 
         input.value = 'https://666.io';
         input.dispatchEvent(new Event('input', { bubbles: true }));
         await nextTick();
+        expect(input.hasAttribute('aria-invalid')).toBe(false);
         input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
         await nextTick();
         expect(runs(e)).toEqual([['site', 'link']]);

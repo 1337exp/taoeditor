@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
+
+- **TaoUI 6.** The `/vue/taoui` entry now uses TaoUI `^6.2.3` and Vue `^3.5.0`. TaoUI 6 targets Chrome and Edge 130+, Safari 18+, and Firefox 132+. Keep the `@1337exp/taoui/styles.css` import for the theme and tokens. The demo uses TaoUX 0.18.1 and the new TaoUI tabs, toast and confirmation APIs.
+- **Local start page.** `npm run dev` opens a bilingual project index with links to the demo, the editor lab, and the source. The index and demo share the saved language preference.
+
+## 0.3.0
 
 - **Markdown, on request.** `docToMarkdown(doc, { profile? })` and `markdownToDoc(markdown, profile?, { softBreaks? })` in `@1337exp/taoeditor/core`: CommonMark with GFM tables and strikethrough, a hand-written reader and writer with no dependency, DOM-free and tree-shakeable. Text is escaped so that it reads back as the same text; the result of `markdownToDoc` is already canonical for the profile (what the profile lacks degrades like in `normalizeDoc`), and broken Markdown becomes text, never an error. Colour, background, size, underline, superscript, subscript, spoiler, alignment and indents are dropped on export (the text stays), a mention becomes `@name`. This is an explicit API only: **the editor still converts nothing when you type or paste.**
 

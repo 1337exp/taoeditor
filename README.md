@@ -13,8 +13,8 @@ An embeddable rich-text editor for comments, chat messages, notes and articles, 
 
 ```bash
 npm install
-npm run demo         # the demo page, http://localhost:5197/ (add -- --host to open it from a phone)
-npm run dev          # the lab: the engine with its event log and a corpus of pastes
+npm run dev          # start page at http://localhost:5173/, demo at /demo/, lab at /lab/
+npm run demo         # standalone demo at http://localhost:5197/
 npm test             # core, engine, viewer and component tests
 npm run typecheck
 npm run build        # the library and its declarations
@@ -25,7 +25,7 @@ npm run screenshot   # docs/media/*.png for this README, needs Chrome or Edge
 ## Use
 
 ```bash
-npm install @1337exp/taoeditor @1337exp/taoui vue
+npm install @1337exp/taoeditor "@1337exp/taoui@^6.2.3" "vue@^3.5.0"
 ```
 
 ```ts

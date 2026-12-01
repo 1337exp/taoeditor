@@ -1,6 +1,6 @@
 /**
  * TaoEditor: the editable field for our ecosystem, built from TaoUI components (toolbar, toggle buttons, input),
- * with `v-model` and `change` like the other TaoUI fields. The document in and out is our stored tree.
+ * with `v-model` and a `change` event. The document in and out is our stored tree.
  * This is the only place that imports TaoUI; the engine and the viewer know nothing about it.
  *
  *   <TaoEditor v-model="doc" profile="comment" submit="mod-enter" @send="post" />
@@ -9,7 +9,7 @@
  * engine's `prosemirror-view/style/prosemirror.css`.
  *
  * TaoEditor — редактируемое поле нашей экосистемы из компонентов TaoUI (панель, кнопки-переключатели, поле), с
- * `v-model` и `change`, как у других полей TaoUI. Документ на входе и выходе — наше хранимое дерево.
+ * `v-model` и событием `change`. Документ на входе и выходе — наше хранимое дерево.
  * Единственное место, которое импортирует TaoUI; движок и показ о нём не знают.
  */
 import {
@@ -736,7 +736,7 @@ export const TaoEditor = defineComponent({
                                 placeholder: text.linkPlaceholder,
                                 size: props.size,
                                 'aria-label': text.link,
-                                'aria-invalid': linkError.value ? 'true' : undefined,
+                                invalid: linkError.value,
                                 class: 'tao-editor-link-input',
                             }),
                             h(TaoButton, { size: props.size, onClick: applyLink }, () => text.linkApply),

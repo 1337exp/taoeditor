@@ -7,6 +7,7 @@
 </head>
 <body>
     <main>
+        <a class="lab-back" href="../">TaoEditor home</a>
         <h1>TaoEditor lab</h1>
         <p class="hint">
             One ProseMirror engine under our own model. Try on a phone: <code>npm run dev -- --host</code>.
@@ -49,10 +50,10 @@
         <div id="toolbar" class="toolbar" role="toolbar" aria-label="Formatting"></div>
         <div id="editor" class="editor-host"></div>
         <p id="status" class="status"></p>
-        <h2>TaoEditor: the Vue component on TaoUI (needs a TaoUI look), and what a reader sees of it</h2>
+        <h2 id="vue-editor">TaoEditor component (Vue + TaoUI) and its preview</h2>
         <div id="component"></div>
         <div id="component-view" class="view-host"></div>
-        <h2>Viewer (TaoEditorView): what a reader sees. Click a spoiler.</h2>
+        <h2 id="viewer">Document viewer (TaoEditorView, Vue). Click a spoiler.</h2>
         <div id="view" class="view-host"></div>
         <section class="panels">
             <div><h2>Document (core JSON)</h2><pre id="json"></pre></div>

@@ -13,8 +13,8 @@
 
 ```bash
 npm install
-npm run demo         # демо-страница, http://localhost:5197/ (добавьте -- --host, чтобы открыть с телефона)
-npm run dev          # лаборатория: движок с журналом событий и набором вставок
+npm run dev          # стартовая страница http://localhost:5173/, демо на /demo/, лаборатория на /lab/
+npm run demo         # отдельный сервер демо на http://localhost:5197/
 npm test             # тесты ядра, движка, показа и компонента
 npm run typecheck
 npm run build        # библиотека и её декларации
@@ -25,7 +25,7 @@ npm run screenshot   # docs/media/*.png для этого README, нужен Chr
 ## Как пользоваться
 
 ```bash
-npm install @1337exp/taoeditor @1337exp/taoui vue
+npm install @1337exp/taoeditor "@1337exp/taoui@^6.2.3" "vue@^3.5.0"
 ```
 
 ```ts

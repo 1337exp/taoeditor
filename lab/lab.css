@@ -20,6 +20,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
 main { max-width: 980px; margin: 0 auto; padding: 16px; }
+.lab-back { display: inline-block; margin-bottom: 8px; color: var(--accent); font-size: 14px; }
 h1 { font-size: 20px; margin: 0 0 4px; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 16px 0 6px; }
 .hint { color: var(--muted); font-size: 14px; margin: 0 0 12px; }

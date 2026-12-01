@@ -183,7 +183,7 @@ function mount(): void {
     });
     watch(editor.view.dom);
     refresh();
-    editor.focus();
+    if (!window.location.hash) editor.focus();
 }
 
 // People for the @ list: a fake directory that answers a little late, like a server would.

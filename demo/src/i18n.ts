@@ -12,6 +12,10 @@ export const i18n = createI18n({
 
 export const { t, locale } = i18n.useI18n();
 
+export function setLanguage(code: unknown): void {
+    if (i18n.isLocaleCode(code)) i18n.setLocale(code);
+}
+
 /**
  * Picks the language (saved, else the browser's) and keeps the built-in texts of TaoUI in step with it.
  * Выбирает язык (сохранённый, иначе браузера) и держит встроенные тексты TaoUI в том же языке.

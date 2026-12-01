@@ -4,6 +4,37 @@ export const en = {
         tagline: 'One editor for comments, chats, notes and articles, made of TaoUI and TaoUX. Everything below is the real component.',
         language: 'Language',
     },
+    start: {
+        tagline: 'An embeddable editor for comments, chats and articles.',
+        documentation: 'Documentation',
+        architecture: 'Architecture (in Russian)',
+        demo: {
+            title: 'Application demo',
+            description: 'See how TaoEditor works in a TaoUI app for comments, chat and articles. Use the Features tab to turn individual features on or off.',
+            open: 'Open the demo',
+        },
+        lab: {
+            title: 'Lab',
+            description: 'Test pasting, profiles and keyboard shortcuts. The lab shows the document JSON, rendered HTML and event log alongside the editors.',
+            engine: 'Editing engine without Vue',
+            editor: 'TaoEditor component (Vue + TaoUI)',
+            viewer: 'Document viewer (Vue)',
+        },
+        sources: {
+            title: 'Source code',
+            core: 'Document model, profiles, Markdown and HTML rendering',
+            editor: 'ProseMirror engine and the createEditor() API',
+            viewer: 'TaoEditorView component',
+            taoui: 'TaoEditor with the TaoUI toolbar',
+        },
+        commands: {
+            title: 'Commands',
+            dev: 'Start page, demo and lab',
+            test: 'Run tests',
+            typecheck: 'Check types',
+            build: 'Build the library into dist/',
+        },
+    },
     tabs: { comments: 'Comments', chat: 'Chat', article: 'Article', features: 'Features' },
     common: {
         you: 'You',

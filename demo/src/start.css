@@ -1,0 +1,157 @@
+@import '@1337exp/taoui/styles.css';
+
+body {
+    margin: 0;
+    background: var(--tao-color-bg);
+    color: var(--tao-color-text);
+    font: 1rem/1.55 var(--tao-font-family);
+}
+
+.start {
+    width: min(100% - 2rem, 66rem);
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 8vh, 5rem) 3rem;
+}
+
+.start-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    margin-bottom: 2rem;
+}
+
+.start h1,
+.start h2 {
+    margin: 0;
+    color: var(--tao-color-text-strong);
+    line-height: 1.15;
+}
+
+.start h1 {
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
+    letter-spacing: -0.055em;
+}
+
+.start h2 { font-size: 1.5rem; }
+.start p { margin: 0; }
+.start-header p { margin-top: 0.65rem; }
+.start code { font: 0.9em var(--tao-font-family-mono); }
+
+.start a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+}
+
+.start a:hover { color: var(--tao-color-text-strong); }
+
+.start a:focus-visible {
+    outline: 2px solid var(--tao-color-accent);
+    outline-offset: 3px;
+}
+
+.start-tools,
+.start-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+}
+
+.start-links {
+    font-size: 0.875rem;
+}
+
+.start-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+}
+
+.start-links a,
+.reference a { text-decoration: underline; }
+
+.launch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.launch-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: clamp(1.05rem, 3vw, 1.65rem);
+    border: 1px solid var(--tao-color-border-strong);
+    border-radius: var(--tao-radius-panel);
+    background: var(--tao-color-surface-raised);
+}
+
+.lab-links a:hover { background: var(--tao-color-hover); }
+
+.start .action {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: auto;
+    padding-inline: 1rem;
+    border-radius: var(--tao-radius-control);
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.start .action-primary {
+    background: var(--tao-color-accent);
+    color: var(--tao-color-on-accent);
+}
+
+.start .action-primary:hover {
+    background: var(--tao-color-accent-hover);
+    color: var(--tao-color-on-accent);
+}
+
+.lab-links {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0.1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lab-links a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.85rem;
+    border: 1px solid var(--tao-color-border);
+    border-radius: var(--tao-radius-control);
+    text-decoration: none;
+}
+
+.reference { margin-top: 2rem; }
+
+.reference dl {
+    margin: 0.9rem 0 0;
+    border-top: 1px solid var(--tao-color-border-strong);
+}
+
+.reference dl > div {
+    display: grid;
+    grid-template-columns: minmax(10rem, 25%) 1fr;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--tao-color-border);
+}
+
+.reference dd { margin: 0; }
+
+@media (max-width: 46rem) {
+    .launch-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 32rem) {
+    .reference dl > div { grid-template-columns: 1fr; }
+}

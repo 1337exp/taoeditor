@@ -6,6 +6,37 @@ export const ru: Dictionary = {
         tagline: 'Один редактор для комментариев, чатов, заметок и статей, собранный из TaoUI и TaoUX. Всё ниже это настоящий компонент.',
         language: 'Язык',
     },
+    start: {
+        tagline: 'Встраиваемый редактор для комментариев, чатов и статей.',
+        documentation: 'Документация',
+        architecture: 'Архитектура',
+        demo: {
+            title: 'Демо приложения',
+            description: 'Посмотри, как TaoEditor работает в приложении на TaoUI — в комментариях, чате и статье. Во вкладке «Возможности» можно включать и отключать функции.',
+            open: 'Открыть демо',
+        },
+        lab: {
+            title: 'Лаборатория',
+            description: 'Проверь вставку, профили и клавиши. Рядом с редактором видны JSON документа, HTML и журнал событий.',
+            engine: 'Движок без Vue',
+            editor: 'Компонент TaoEditor (Vue + TaoUI)',
+            viewer: 'Просмотр документа (Vue)',
+        },
+        sources: {
+            title: 'Исходники',
+            core: 'Модель документа, профили, Markdown и вывод HTML',
+            editor: 'Движок ProseMirror и API createEditor()',
+            viewer: 'Компонент просмотра TaoEditorView',
+            taoui: 'Готовый TaoEditor с панелью на TaoUI',
+        },
+        commands: {
+            title: 'Команды',
+            dev: 'Стартовая страница, демо и лаборатория',
+            test: 'Запустить тесты',
+            typecheck: 'Проверить типы',
+            build: 'Собрать библиотеку в dist/',
+        },
+    },
     tabs: { comments: 'Комментарии', chat: 'Чат', article: 'Статья', features: 'Возможности' },
     common: {
         you: 'Вы',

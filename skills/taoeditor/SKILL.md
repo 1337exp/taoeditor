@@ -13,7 +13,7 @@ comment box, a chat, an article and a feed are in [references/recipes.md](refere
 ## Setup
 
 ```bash
-npm install @1337exp/taoeditor @1337exp/taoui vue
+npm install @1337exp/taoeditor "@1337exp/taoui@^6.2.3" "vue@^3.5.0"
 ```
 
 ```ts
@@ -52,7 +52,7 @@ Imports are **by subpath**, there is no root entry: `/core` (no DOM, runs on a s
    document shows without it. A typo in a name **throws**. Pass the **same profile** to the editor, the viewer and the server.
 4. **Mentions: the `id` is a claim.** The editor only notices `@query`; the `mentions` function is yours (it returns people, now or as
    a promise). The app must check on the server that the id exists and that the author may mention it.
-5. **Nothing is converted behind the user's back.** There is no Markdown input: `**x**` stays text. Do not add it.
+5. **Typing and pasting preserve Markdown as text.** Use `markdownToDoc` or `docToMarkdown` from `/core` for explicit Markdown imports and exports.
 6. **Links**: only `https` and `http`, no credentials; every rendered link has `rel="noopener noreferrer nofollow ugc"`.
 7. **Do not name `--tao-*` tokens in app code for the editor's look.** Style it with `--te-*` variables; the bridge `taoui.css` maps them
    to TaoUI. A new themed `--te-*` variable needs a row in the bridge.

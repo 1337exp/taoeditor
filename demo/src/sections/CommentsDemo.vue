@@ -24,12 +24,12 @@ function send(doc: Doc | null): void {
 }
 
 async function remove(id: number): Promise<void> {
-    const ok = await confirm(t('comments.deleteTitle'), { message: t('comments.deleteMessage'), ok: t('comments.delete'), danger: true });
+    const ok = await confirm({ title: t('comments.deleteTitle'), message: t('comments.deleteMessage'), ok: t('comments.delete'), tone: 'danger' });
     if (ok) comments.value = comments.value.filter((c) => c.id !== id);
 }
 
 function mentioned(id: string): void {
-    toast().info().message(t('common.mention', [id]));
+    toast.info(t('common.mention', [id]));
 }
 </script>
 
