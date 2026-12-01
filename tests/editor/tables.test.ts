@@ -61,8 +61,10 @@ describe('inserting a table', () => {
     it('is cut to the limits, and refuses a nonsense size and a place inside a table', () => {
         const ed = mount({ profile: 'comment' });
         expect(ed.insertTable(1000, 1000)).toBe(true);
-        expect(grid(ed)).toHaveLength(50);
-        expect(grid(ed)[0]).toHaveLength(20);
+        // Inspect the live editor because getDoc() normalizes oversized tables during export.
+        const table = ed.view.state.doc.firstChild;
+        expect(table?.childCount).toBe(50);
+        expect(table?.firstChild?.childCount).toBe(20);
         expect(ed.insertTable(2, 2)).toBe(false); // already in a table
         const other = mount({ profile: 'comment' });
         expect(other.insertTable(Number.NaN, 2)).toBe(false);

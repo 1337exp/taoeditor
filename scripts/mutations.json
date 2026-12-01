@@ -396,10 +396,10 @@
   "Math.max(0, Math.round(px / 40))"
  ],
  [
-  "render: the indent class takes any value",
+  "render: omits the indent class for valid levels",
   "src/core/render.ts",
   "typeof node.attrs?.indent === 'number' && node.attrs.indent > 0",
-  "node.attrs?.indent !== undefined"
+  "typeof node.attrs?.indent === 'number' && node.attrs.indent > 8"
  ],
  [
   "spacing: the viewer is compact for articles too",

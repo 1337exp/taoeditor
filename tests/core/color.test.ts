@@ -45,6 +45,11 @@ describe('parseColor', () => {
         expect(parseColor(input)).toBeUndefined();
     });
 
+    it('checks the 40-character limit before trimming whitespace', () => {
+        expect(parseColor('#abc'.padStart(40))).toBe('#aabbcc');
+        expect(parseColor('#abc'.padStart(41))).toBeUndefined();
+    });
+
     it('black and white are the page ink, nothing else is', () => {
         expect(isPageInk('#000000')).toBe(true);
         expect(isPageInk('#ffffff')).toBe(true);
