@@ -13,7 +13,7 @@ comment box, a chat, an article and a feed are in [references/recipes.md](refere
 ## Setup
 
 ```bash
-npm install @1337exp/taoeditor "@1337exp/taoui@^6.12.0" "vue@^3.5.0"
+npm install @1337exp/taoeditor "@1337exp/taoui@^6.13.0" "vue@^3.5.0"
 ```
 
 ```ts
@@ -75,8 +75,9 @@ Imports are **by subpath**, there is no root entry: `/core` (no DOM, runs on a s
 ## Long texts and heights
 
 `minRows` / `maxRows` (lines of text, `lh` unit), `maxHeight` (px or a CSS length), `--te-max-height` (inherits: one rule for an area),
-`sticky` (the toolbar stays on the screen while the page scrolls). `TaoEditorView` with `maxRows` cuts a long comment and adds a
-button to open the rest. The right-click menu is the browser's on purpose (it has the spell check).
+`sticky` (the toolbar stays on the screen while the page scrolls), `fill` (the editor takes the height of its container, a flex
+column or a box with a height: the toolbar keeps its height, the field takes the rest and scrolls inside; no CSS of your own for
+that, and `sticky` is not needed then). `TaoEditorView` with `maxRows` cuts a long comment and adds a button to open the rest. The right-click menu is the browser's on purpose (it has the spell check).
 
 ## Checking what you built
 

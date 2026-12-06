@@ -16,6 +16,7 @@ The editable field with a TaoUI toolbar. `v-model` is the stored document.
 | `toolbar` | `boolean` | `true` | Show the toolbar. |
 | `floating` | `boolean` | `false` | The toolbar floats over the selection. Not with `sticky`. |
 | `sticky` | `boolean` | `false` | The toolbar stays at the top of the screen while the page scrolls (`--te-sticky-top` for a fixed header). |
+| `fill` | `boolean` | `false` | The editor takes the height of its container (a flex column or a box with a height); the field takes what the toolbar leaves and scrolls inside. Turns `sticky` off, `maxHeight` gives way. |
 | `maxHeight` | `number \| string` | | The field grows to this height and scrolls inside (px or a CSS length). |
 | `minRows`, `maxRows` | `number` | | The same in lines of text (`lh` unit). `maxHeight` wins over `maxRows`. |
 | `mentions` | `(query) => MentionItem[] \| Promise<...>` | | People for `@`. Without it `@` is a character. `MentionItem = { id, label, hint? }`. |

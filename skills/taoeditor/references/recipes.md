@@ -35,6 +35,23 @@ Enter sends, Shift+Enter breaks the line, an IME composition never sends. Add `e
 
 `sticky` keeps the toolbar on the screen while the page scrolls; `--te-sticky-top: 56px` when the page has a fixed header.
 
+## An editor in a side pane or a column of its own
+
+```vue
+<section class="pane">
+    <h2>Notes</h2>
+    <TaoEditor v-model="doc" profile="article" fill />
+</section>
+```
+
+```css
+.pane { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+```
+
+`fill` makes the editor take what the column has left: the toolbar keeps its height, the field takes the rest and scrolls inside.
+The container is a flex column (the editor grows in it) or any box with a height. Do not add `flex`, `height` or `min-height` rules
+to `.tao-editor-root` or `.tao-editor` yourself.
+
 ## A project's own profile
 
 ```ts
