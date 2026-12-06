@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createApp, h, nextTick, type App } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import { TaoEditor } from '../../src/vue/taoui';
@@ -37,6 +39,37 @@ describe('a long text: maxHeight and sticky', () => {
         expect(sticky.classList.contains('tao-editor-root--sticky')).toBe(true);
         expect(floating.classList.contains('tao-editor-root--sticky')).toBe(false);
         expect(plain.classList.contains('tao-editor-root--sticky')).toBe(false);
+    });
+});
+
+describe('fill: the editor takes the height of its container', () => {
+    // app-storyteller 2026-12-06: the app wrote four rules of its own for a side pane, and the toolbar still took half of it
+    const css = readFileSync(join(__dirname, '../../src/styles/editor.css'), 'utf8');
+    const rule = (selector: string): string => css.match(new RegExp(`${selector.replace(/[.>]/g, (c) => `\\${c}`)} \\{[^}]*\\}`))?.[0] ?? '';
+
+    it('marks the root, is off by default, and turns sticky off', async () => {
+        const fill = mount({ fill: true });
+        const both = mount({ fill: true, sticky: true });
+        const plain = mount({});
+        await nextTick();
+        expect(fill.classList.contains('tao-editor-root--fill')).toBe(true);
+        expect(both.classList.contains('tao-editor-root--sticky')).toBe(false);
+        expect(plain.classList.contains('tao-editor-root--fill')).toBe(false);
+    });
+
+    it('the root grows and may shrink, the host is a column, the field takes the rest and drops maxHeight', () => {
+        const root = rule('.tao-editor-root--fill');
+        const host = rule('.tao-editor-root--fill > .tao-editor-host');
+        const field = rule('.tao-editor-root--fill > .tao-editor-host > .tao-editor');
+        expect(root).toMatch(/flex: 1 1 0;/);
+        expect(root).toMatch(/height: 100%;/);
+        expect(root).toMatch(/min-height: 0;/);
+        expect(host).toMatch(/display: flex;/);
+        expect(host).toMatch(/flex-direction: column;/);
+        expect(host).toMatch(/flex: 1 1 0;/);
+        expect(host).toMatch(/min-height: 0;/);
+        expect(field).toMatch(/flex: 1 1 0;/);
+        expect(field).toMatch(/max-height: none;/);
     });
 });
 

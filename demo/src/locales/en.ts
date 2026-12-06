@@ -87,6 +87,7 @@ export const en = {
         mentions: 'Mentions (@)',
         readonly: 'Read only',
         disabled: 'Disabled',
+        fill: 'Fill a box of 20 lines (fill)',
         spacing: 'Space between paragraphs',
         spacingAuto: 'By profile',
         spacingGap: 'A gap',

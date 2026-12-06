@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (0.6.0)
+
+- **`fill`: the editor takes the height of its container** (a side pane, a page of notes). The toolbar keeps its own height, the field takes the rest and scrolls inside. The container is a flex column (the editor grows in it) or a box with a height; `fill` overrides `maxHeight` and `maxRows` and turns `sticky` off. It replaces the four rules an app wrote itself. Needs TaoUI 6.12.1, where a one-row toolbar no longer grows in a flex column (`@1337exp/taoui` goes to `^6.12.1` once it is published). The demo has a switch for it in Features.
+
 ## 0.5.0
 
 - **The editor speaks the language of TaoUI.** English and Russian texts ship with the package: `labelsEn` and `labelsRu` from `@1337exp/taoeditor/vue/taoui`. `TaoEditor` takes the set of the kit's language (`setTaoLocale`, `createKitPrefs`, or `provideTaoLocale` for one block; Russian for `ru` and `ru-*`, English for the rest) and switches with it on a mounted editor; `labels` (any subset) lies on top, for a word of your own or another language. An app that passed Russian `labels` only to translate can drop them.

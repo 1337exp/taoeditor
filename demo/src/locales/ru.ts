@@ -89,6 +89,7 @@ export const ru: Dictionary = {
         mentions: 'Упоминания (@)',
         readonly: 'Только чтение',
         disabled: 'Отключён',
+        fill: 'Во всю рамку в 20 строк (fill)',
         spacing: 'Зазор между абзацами',
         spacingAuto: 'По профилю',
         spacingGap: 'С зазором',

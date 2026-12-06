@@ -36,7 +36,7 @@ const profile = computed(() =>
     }),
 );
 
-const options = reactive({ floating: false, emoji: false, mentions: true, readonly: false, disabled: false });
+const options = reactive({ floating: false, emoji: false, mentions: true, readonly: false, disabled: false, fill: false });
 const spacing = ref<'auto' | 'gap' | 'none'>('auto');
 const spaced = computed(() => (spacing.value === 'auto' ? undefined : spacing.value === 'gap'));
 
@@ -102,6 +102,7 @@ function setSpacing(value: string | number | boolean | undefined): void {
                         <TaoSwitch v-model="options.mentions" :label="t('features.mentions')" />
                         <TaoSwitch v-model="options.readonly" :label="t('features.readonly')" />
                         <TaoSwitch v-model="options.disabled" :label="t('features.disabled')" />
+                        <TaoSwitch v-model="options.fill" :label="t('features.fill')" />
                     </div>
                     <h3>{{ t('features.spacing') }}</h3>
                     <TaoSegmented :model-value="spacing" aria-label="spacing" @update:model-value="setSpacing">
@@ -113,18 +114,21 @@ function setSpacing(value: string | number | boolean | undefined): void {
             </div>
 
             <div class="switches">
-                <TaoEditor
-                    ref="editor"
-                    v-model="doc"
-                    :profile="profile"
-                    :floating="options.floating"
-                    :emoji="options.emoji"
-                    :mentions="options.mentions ? searchPeople : undefined"
-                    :readonly="options.readonly"
-                    :disabled="options.disabled"
-                    :spaced="spaced"
-                    :label="t('features.title')"
-                />
+                <div :class="{ 'fill-box': options.fill }">
+                    <TaoEditor
+                        ref="editor"
+                        v-model="doc"
+                        :profile="profile"
+                        :floating="options.floating"
+                        :emoji="options.emoji"
+                        :mentions="options.mentions ? searchPeople : undefined"
+                        :readonly="options.readonly"
+                        :disabled="options.disabled"
+                        :spaced="spaced"
+                        :fill="options.fill"
+                        :label="t('features.title')"
+                    />
+                </div>
                 <div class="switch-group">
                     <h3>{{ t('features.samples') }}</h3>
                     <div class="row">

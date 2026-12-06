@@ -156,6 +156,15 @@ pre.json {
     white-space: pre-wrap;
     word-break: break-word;
 }
+/* `fill` in the Features section: a box with a height, the editor takes it */
+.fill-box {
+    display: flex;
+    flex-direction: column;
+    height: 20lh;
+    padding: var(--tao-space-2, 8px);
+    border: 1px dashed var(--tao-color-border);
+    border-radius: var(--tao-radius-panel, 8px);
+}
 .reader {
     padding: var(--tao-space-3, 12px);
     background: var(--tao-color-surface);

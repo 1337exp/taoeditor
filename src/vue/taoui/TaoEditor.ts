@@ -159,6 +159,15 @@ export const TaoEditor = defineComponent({
          */
         minRows: { type: Number, default: undefined },
         maxRows: { type: Number, default: undefined },
+        /**
+         * The editor takes the height of its container (a side pane, a page of notes): the toolbar keeps its own height, the field takes
+         * the rest and scrolls inside. The container is a flex column (the editor grows in it) or a box with a height. Instead of
+         * `sticky`, `maxHeight` and `maxRows`, which it overrides.
+         * Редактор занимает высоту контейнера (боковая колонка, страница заметок): панель держит свою высоту, поле берёт остальное и
+         * прокручивается внутри. Контейнер это flex-колонка (редактор в ней растёт) или блок с высотой. Вместо `sticky`, `maxHeight`
+         * и `maxRows`, их он перекрывает.
+         */
+        fill: { type: Boolean, default: false },
         /** The toolbar floats over the selection instead of standing above the field. / Панель висит над выделением. */
         floating: { type: Boolean, default: false },
         /**
@@ -1080,7 +1089,14 @@ export const TaoEditor = defineComponent({
                 'div',
                 {
                     ref: root,
-                    class: ['tao-editor-root', { 'tao-editor-root--disabled': props.disabled, 'tao-editor-root--sticky': props.sticky && !props.floating }],
+                    class: [
+                        'tao-editor-root',
+                        {
+                            'tao-editor-root--disabled': props.disabled,
+                            'tao-editor-root--fill': props.fill,
+                            'tao-editor-root--sticky': props.sticky && !props.floating && !props.fill,
+                        },
+                    ],
                     // a number is px; the string is a CSS length (not checked: it only goes into a custom property)
                     style: sizeStyle(props.minRows, props.maxRows, props.maxHeight),
                     onFocusin: () => (focused.value = true),
