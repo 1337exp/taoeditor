@@ -13,7 +13,7 @@ comment box, a chat, an article and a feed are in [references/recipes.md](refere
 ## Setup
 
 ```bash
-npm install @1337exp/taoeditor "@1337exp/taoui@^6.2.3" "vue@^3.5.0"
+npm install @1337exp/taoeditor "@1337exp/taoui@^6.12.0" "vue@^3.5.0"
 ```
 
 ```ts
@@ -55,9 +55,13 @@ Imports are **by subpath**, there is no root entry: `/core` (no DOM, runs on a s
 5. **Typing and pasting preserve Markdown as text.** Use `markdownToDoc` or `docToMarkdown` from `/core` for explicit Markdown imports and exports.
 6. **Links**: only `https` and `http`, no credentials; every rendered link has `rel="noopener noreferrer nofollow ugc"`.
 7. **Do not name `--tao-*` tokens in app code for the editor's look.** Style it with `--te-*` variables; the bridge `taoui.css` maps them
-   to TaoUI. A new themed `--te-*` variable needs a row in the bridge.
-8. **Texts are the app's**: the editor ships English; pass `labels` (any subset) for your language. When you update the package check
-   `TaoEditorLabels` for new keys.
+   to TaoUI. A new themed `--te-*` variable needs a row in the bridge. Under `class="tao-prose"` the typography is TaoUI's: change the
+   line height with `--tao-line-height-body` on a wrapper (`--te-line-height` works only without TaoUI).
+8. **The editor speaks the language of TaoUI.** `TaoEditor` takes `labelsRu` when the kit's language is `ru` or `ru-*` (`setTaoLocale`,
+   `createKitPrefs`, `provideTaoLocale` for one block) and `labelsEn` otherwise, and switches with it. Do not pass a Russian set only to
+   translate. `labels` (any subset) lies on top: a word of your own, another language, or `labelsEn` to keep English under Russian TaoUI.
+   `TaoEditorView` has no TaoUI: give it `moreLabel` and `lessLabel` yourself. When you update the package check `TaoEditorLabels` for
+   new keys.
 
 ## What each profile has (the ready ones)
 

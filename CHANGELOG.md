@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.5.0)
+## 0.5.0
 
 - **The editor speaks the language of TaoUI.** English and Russian texts ship with the package: `labelsEn` and `labelsRu` from `@1337exp/taoeditor/vue/taoui`. `TaoEditor` takes the set of the kit's language (`setTaoLocale`, `createKitPrefs`, or `provideTaoLocale` for one block; Russian for `ru` and `ru-*`, English for the rest) and switches with it on a mounted editor; `labels` (any subset) lies on top, for a word of your own or another language. An app that passed Russian `labels` only to translate can drop them.
 - **Breaking:** `@1337exp/taoui` is now `^6.12.0` (peer and dev), for `useTaoLocale`. `DEFAULT_LABELS` is gone: it is `labelsEn`. An app that sets TaoUI to Russian and relied on an English toolbar now gets a Russian one; pass `labels: labelsEn` to keep it.

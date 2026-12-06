@@ -10,7 +10,6 @@
   :min-rows="3"
   :max-rows="10"
   :mentions="findPeople"
-  :labels="labelsRu"
   placeholder="Write a comment…"
   @send="post"
 />
@@ -61,8 +60,15 @@ A spoiler is a plain `span.tao-spoiler` in `toHtml`: hidden by CSS without a scr
 
 ## Your language
 
+English and Russian come with the package and follow TaoUI: `setTaoLocale(localeRu)` (or `createKitPrefs`) and the toolbar is Russian,
+no prop needed. `labels` is for the rest:
+
 ```ts
-const labelsRu = { bold: 'Жирный', italic: 'Курсив', table: 'Таблица', more: 'Ещё' /* any subset of TaoEditorLabels */ };
+import { labelsEn } from '@1337exp/taoeditor/vue/taoui';
+
+const mine = { bold: 'Жирный' };                       // one word of your own, the rest follows TaoUI
+const german = { bold: 'Fett', italic: 'Kursiv' };      // another language (TaoUI in `de`): any subset, the rest is English
+const keepEnglish = labelsEn;                          // English under Russian TaoUI
 ```
 
 ## Without TaoUI

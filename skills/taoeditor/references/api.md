@@ -22,7 +22,7 @@ The editable field with a TaoUI toolbar. `v-model` is the stored document.
 | `emoji` | `boolean` | `false` | An emoji button in the corner (plain Unicode text). |
 | `emojiList` | `string[]` | built in | Your own emoji. |
 | `readonly`, `disabled` | `boolean` | `false` | |
-| `labels` | `Partial<TaoEditorLabels>` | English | Your texts. |
+| `labels` | `Partial<TaoEditorLabels>` | by the TaoUI language | Your texts, on top of `labelsRu` (TaoUI in `ru`, `ru-*`) or `labelsEn` (the rest). Both sets are exported from `/vue/taoui`. |
 
 Events: `update:modelValue(doc)`, `change(doc)`, `send(doc)` (a non-empty document), `focus`, `blur`.
 Exposed: `focus()`, `clear()`, `engine()` (the handle below, for tests and diagnostics).
