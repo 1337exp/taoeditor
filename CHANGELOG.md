@@ -2,7 +2,7 @@
 
 ## Unreleased (0.6.0)
 
-- **`fill`: the editor takes the height of its container** (a side pane, a page of notes). The toolbar keeps its own height, the field takes the rest and scrolls inside. The container is a flex column (the editor grows in it) or a box with a height; `fill` overrides `maxHeight` and `maxRows` and turns `sticky` off. It replaces the four rules an app wrote itself. Needs TaoUI 6.12.1, where a one-row toolbar no longer grows in a flex column (`@1337exp/taoui` goes to `^6.12.1` once it is published). The demo has a switch for it in Features.
+- **`fill`: the editor takes the height of its container** (a side pane, a page of notes). The toolbar keeps its own height, the field takes the rest and scrolls inside. The container is a flex column (the editor grows in it) or a box with a height; `fill` overrides `maxHeight` and `maxRows` and turns `sticky` off. It replaces the four rules an app wrote itself. Needs TaoUI 6.13.0, where a one-row toolbar no longer grows in a flex column (`@1337exp/taoui` goes to `^6.13.0` once it is published). The demo has a switch for it in Features.
 
 ## 0.5.0
 
