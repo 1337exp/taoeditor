@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (0.5.0)
+
+- **The editor speaks the language of TaoUI.** English and Russian texts ship with the package: `labelsEn` and `labelsRu` from `@1337exp/taoeditor/vue/taoui`. `TaoEditor` takes the set of the kit's language (`setTaoLocale`, `createKitPrefs`, or `provideTaoLocale` for one block; Russian for `ru` and `ru-*`, English for the rest) and switches with it on a mounted editor; `labels` (any subset) lies on top, for a word of your own or another language. An app that passed Russian `labels` only to translate can drop them.
+- **Breaking:** `@1337exp/taoui` is now `^6.12.0` (peer and dev), for `useTaoLocale`. `DEFAULT_LABELS` is gone: it is `labelsEn`. An app that sets TaoUI to Russian and relied on an English toolbar now gets a Russian one; pass `labels: labelsEn` to keep it.
+- **Docs:** under `tao-prose` the line height is TaoUI's: set `--tao-line-height-body` on a wrapper, `--te-line-height` works only without TaoUI.
+
 ## 0.4.0
 
 - **TaoUI 6.** The `/vue/taoui` entry now uses TaoUI `^6.2.3` and Vue `^3.5.0`. TaoUI 6 targets Chrome and Edge 130+, Safari 18+, and Firefox 132+. Keep the `@1337exp/taoui/styles.css` import for the theme and tokens. The demo uses TaoUX 0.18.1 and the new TaoUI tabs, toast and confirmation APIs.

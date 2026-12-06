@@ -20,12 +20,14 @@ import {
     TaoToolbarGroup,
     TaoToolbarSeparator,
     registerTaoIcons,
+    useTaoLocale,
     type TaoSize,
 } from '@1337exp/taoui';
 import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, watch, type PropType, type VNode } from 'vue';
 import { SIZES, emptyDoc, resolveProfile, type Doc, type Profile, type ProfileName } from '../../core';
 import { createEditor, type EditorHandle, type MentionTrigger, type SubmitMode, type TableCommand } from '../../editor';
 import { DEFAULT_EMOJI } from './emoji';
+import { labelsFor, type TaoEditorLabels } from './labels';
 import { PALETTE } from './palette';
 
 // Icons in TaoUI's own style (24 grid, strokes). Names must not start with `tao-`.
@@ -62,67 +64,6 @@ registerTaoIcons({
     },
 });
 
-/** Texts for screen readers and tooltips; the app passes its own language through `labels`. */
-export interface TaoEditorLabels {
-    toolbar: string;
-    bold: string;
-    italic: string;
-    strike: string;
-    superscript: string;
-    subscript: string;
-    code: string;
-    spoiler: string;
-    link: string;
-    undo: string;
-    redo: string;
-    linkPlaceholder: string;
-    linkApply: string;
-    linkRemove: string;
-    linkInvalid: string;
-    underline: string;
-    numbered: string;
-    bulleted: string;
-    indent: string;
-    outdent: string;
-    quote: string;
-    codeBlock: string;
-    clear: string;
-    blockStyle: string;
-    styleNormal: string;
-    styleHeading1: string;
-    styleHeading2: string;
-    styleHeading3: string;
-    size: string;
-    sizeSmall: string;
-    sizeNormal: string;
-    sizeLarge: string;
-    sizeHuge: string;
-    align: string;
-    alignLeft: string;
-    alignCenter: string;
-    alignRight: string;
-    alignJustify: string;
-    colors: string;
-    colorText: string;
-    colorBackground: string;
-    colorReset: string;
-    colorCustom: string;
-    emoji: string;
-    emojiList: string;
-    mentionList: string;
-    more: string;
-    table: string;
-    tableGrid: string;
-    tableRowAbove: string;
-    tableRowBelow: string;
-    tableRowDelete: string;
-    tableColumnBefore: string;
-    tableColumnAfter: string;
-    tableColumnDelete: string;
-    tableHeaderRow: string;
-    tableDelete: string;
-}
-
 /** One person in the list shown after `@`. `id` is what is stored, `label` what the text shows. */
 export interface MentionItem {
     id: string;
@@ -132,66 +73,6 @@ export interface MentionItem {
 }
 
 let listCounter = 0;
-
-export const DEFAULT_LABELS: Readonly<TaoEditorLabels> = {
-    toolbar: 'Formatting',
-    bold: 'Bold',
-    italic: 'Italic',
-    strike: 'Strikethrough',
-    superscript: 'Superscript',
-    subscript: 'Subscript',
-    code: 'Code',
-    spoiler: 'Spoiler',
-    link: 'Link',
-    undo: 'Undo',
-    redo: 'Redo',
-    linkPlaceholder: 'https://…',
-    linkApply: 'Apply',
-    linkRemove: 'Remove link',
-    linkInvalid: 'Only http and https links are allowed',
-    underline: 'Underline',
-    numbered: 'Numbered list',
-    bulleted: 'Bulleted list',
-    indent: 'Increase indent',
-    outdent: 'Decrease indent',
-    quote: 'Quote',
-    codeBlock: 'Code block',
-    clear: 'Clear formatting',
-    blockStyle: 'Paragraph style',
-    styleNormal: 'Normal text',
-    styleHeading1: 'Heading 1',
-    styleHeading2: 'Heading 2',
-    styleHeading3: 'Heading 3',
-    size: 'Text size',
-    sizeSmall: 'Small',
-    sizeNormal: 'Normal',
-    sizeLarge: 'Large',
-    sizeHuge: 'Huge',
-    align: 'Align',
-    alignLeft: 'Align left',
-    alignCenter: 'Align center',
-    alignRight: 'Align right',
-    alignJustify: 'Justify',
-    colors: 'Text and background color',
-    colorText: 'Text color',
-    colorBackground: 'Background color',
-    colorReset: 'Default',
-    colorCustom: 'Custom color',
-    emoji: 'Emoji',
-    emojiList: 'Emoji',
-    mentionList: 'People',
-    more: 'More',
-    table: 'Table',
-    tableGrid: 'Table size',
-    tableRowAbove: 'Insert row above',
-    tableRowBelow: 'Insert row below',
-    tableRowDelete: 'Delete row',
-    tableColumnBefore: 'Insert column before',
-    tableColumnAfter: 'Insert column after',
-    tableColumnDelete: 'Delete column',
-    tableHeaderRow: 'Header row',
-    tableDelete: 'Delete table',
-};
 
 /** The size picker for a new table: this many columns and rows to point at. */
 const GRID_COLUMNS = 8;
@@ -293,7 +174,10 @@ export const TaoEditor = defineComponent({
         emojiList: { type: Array as PropType<readonly string[]>, default: undefined },
         readonly: { type: Boolean, default: false },
         disabled: { type: Boolean, default: false },
-        /** Own texts (any subset). / Свои тексты (любая часть). */
+        /**
+         * Own texts (any subset), on top of the ones that ship for the language of TaoUI (`labelsRu` for `ru`, else
+         * `labelsEn`). / Свои тексты (любая часть) поверх набора языка TaoUI (`labelsRu` для `ru`, иначе `labelsEn`).
+         */
         labels: { type: Object as PropType<Partial<TaoEditorLabels>>, default: undefined },
     },
     emits: {
@@ -308,6 +192,8 @@ export const TaoEditor = defineComponent({
         const host = ref<HTMLElement | null>(null);
         const tick = ref(0); // bumps on every editor update: the toolbar reads the state again
         const editor = shallowRef<EditorHandle | null>(null);
+        // the language of TaoUI here (a provided one first): it picks the texts that ship with the package
+        const locale = useTaoLocale();
         const linkOpen = ref(false);
         const linkHref = ref('');
         const linkError = ref(false);
@@ -605,7 +491,7 @@ export const TaoEditor = defineComponent({
         return () => {
             void tick.value; // the dependency: re-render after every editor update
             const handle = editor.value;
-            const text: TaoEditorLabels = { ...DEFAULT_LABELS, ...props.labels };
+            const text: TaoEditorLabels = { ...labelsFor(locale.value.code), ...props.labels };
             const profile = resolveProfile(props.profile);
             const marks = profile.marks as readonly string[];
             const features = (profile.features ?? []) as readonly string[];

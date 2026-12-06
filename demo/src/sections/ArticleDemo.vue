@@ -4,15 +4,12 @@ import { PROFILES, toHtml, toPlainText, type Doc } from '@1337exp/taoeditor/core
 import { TaoEditorView } from '@1337exp/taoeditor/vue';
 import { TaoEditor } from '@1337exp/taoeditor/vue/taoui';
 import { computed, ref } from 'vue';
-import { locale, t } from '../i18n';
-import { editorLabelsRu } from '../locales/editorLabels.ru';
+import { t } from '../i18n';
 import { searchPeople } from '../people';
 import { SAMPLE_ARTICLE } from '../samples';
 
 const doc = ref<Doc | null>(JSON.parse(JSON.stringify(SAMPLE_ARTICLE)) as Doc);
 const view = ref<'reader' | 'json' | 'html' | 'text'>('reader');
-
-const labels = computed(() => (locale.value === 'ru' ? editorLabelsRu : undefined));
 
 const output = computed(() => {
     if (view.value === 'json') return JSON.stringify(doc.value, null, 1);
@@ -33,7 +30,7 @@ function setView(value: string | number | boolean | undefined): void {
         <h2>{{ t('article.title') }}</h2>
         <p class="hint">{{ t('article.hint') }}</p>
 
-        <TaoEditor v-model="doc" profile="article" sticky emoji :mentions="searchPeople" :labels="labels" :label="t('article.title')" />
+        <TaoEditor v-model="doc" profile="article" sticky emoji :mentions="searchPeople" :label="t('article.title')" />
         <div class="row">
             <TaoButton variant="secondary" @click="load">{{ t('article.load') }}</TaoButton>
             <TaoButton variant="text" tone="neutral" @click="doc = null">{{ t('article.clear') }}</TaoButton>

@@ -5,8 +5,7 @@ import { TaoEditorView } from '@1337exp/taoeditor/vue';
 import { TaoEditor } from '@1337exp/taoeditor/vue/taoui';
 import { computed, ref } from 'vue';
 import { useDraft } from '../draft';
-import { locale, t } from '../i18n';
-import { editorLabelsRu } from '../locales/editorLabels.ru';
+import { t } from '../i18n';
 import { searchPeople } from '../people';
 import { SEED_COMMENTS } from '../samples';
 
@@ -14,7 +13,6 @@ const draft = useDraft('taoeditor-demo.comment-draft');
 const comments = ref(SEED_COMMENTS.map((c) => ({ ...c })));
 let nextId = 100;
 
-const labels = computed(() => (locale.value === 'ru' ? editorLabelsRu : undefined));
 const canSend = computed(() => draft.doc.value !== null && !isEmptyDoc(draft.doc.value));
 
 function send(doc: Doc | null): void {
@@ -45,7 +43,6 @@ function mentioned(id: string): void {
             :min-rows="3"
             :max-rows="10"
             :mentions="searchPeople"
-            :labels="labels"
             :placeholder="t('comments.placeholder')"
             :label="t('comments.title')"
             @send="send"

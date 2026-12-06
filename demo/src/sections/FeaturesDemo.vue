@@ -5,8 +5,7 @@ import type { EditorHandle } from '@1337exp/taoeditor/editor';
 import { TaoEditorView } from '@1337exp/taoeditor/vue';
 import { TaoEditor } from '@1337exp/taoeditor/vue/taoui';
 import { computed, reactive, ref, watch } from 'vue';
-import { locale, t } from '../i18n';
-import { editorLabelsRu } from '../locales/editorLabels.ru';
+import { t } from '../i18n';
 import { searchPeople } from '../people';
 import { PASTE_SAMPLES } from '../samples';
 
@@ -43,7 +42,6 @@ const spaced = computed(() => (spacing.value === 'auto' ? undefined : spacing.va
 
 const doc = ref<Doc | null>(null);
 const editor = ref<{ engine: () => EditorHandle | null } | null>(null);
-const labels = computed(() => (locale.value === 'ru' ? editorLabelsRu : undefined));
 
 const names = computed(() => (key: string) => t(`features.names.${key}` as never));
 
@@ -125,7 +123,6 @@ function setSpacing(value: string | number | boolean | undefined): void {
                     :readonly="options.readonly"
                     :disabled="options.disabled"
                     :spaced="spaced"
-                    :labels="labels"
                     :label="t('features.title')"
                 />
                 <div class="switch-group">

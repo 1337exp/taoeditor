@@ -1,3 +1,5 @@
 export { DEFAULT_EMOJI } from './emoji';
-export { DEFAULT_LABELS, TaoEditor } from './TaoEditor';
-export type { MentionItem, TaoEditorLabels } from './TaoEditor';
+export { TaoEditor } from './TaoEditor';
+export type { MentionItem } from './TaoEditor';
+export { labelsEn, labelsRu } from './labels';
+export type { TaoEditorLabels } from './labels';

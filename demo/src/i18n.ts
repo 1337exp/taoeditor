@@ -17,8 +17,8 @@ export function setLanguage(code: unknown): void {
 }
 
 /**
- * Picks the language (saved, else the browser's) and keeps the built-in texts of TaoUI in step with it.
- * Выбирает язык (сохранённый, иначе браузера) и держит встроенные тексты TaoUI в том же языке.
+ * Picks the language (saved, else the browser's) and keeps TaoUI in step with it; the editor follows TaoUI by itself.
+ * Выбирает язык (сохранённый, иначе браузера) и держит TaoUI в том же языке; редактор идёт за TaoUI сам.
  */
 export function initI18n(): void {
     i18n.initLocale();

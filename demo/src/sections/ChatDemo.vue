@@ -3,9 +3,8 @@ import { toast } from '@1337exp/taoui';
 import { isEmptyDoc, type Doc } from '@1337exp/taoeditor/core';
 import { TaoEditorView } from '@1337exp/taoeditor/vue';
 import { TaoEditor } from '@1337exp/taoeditor/vue/taoui';
-import { computed, nextTick, ref } from 'vue';
-import { locale, t } from '../i18n';
-import { editorLabelsRu } from '../locales/editorLabels.ru';
+import { nextTick, ref } from 'vue';
+import { t } from '../i18n';
 import { searchPeople } from '../people';
 
 interface Message {
@@ -19,8 +18,6 @@ const messages = ref<Message[]>([]);
 const draft = ref<Doc | null>(null);
 const list = ref<HTMLElement | null>(null);
 let nextId = 1;
-
-const labels = computed(() => (locale.value === 'ru' ? editorLabelsRu : undefined));
 
 async function add(message: Omit<Message, 'id'>): Promise<void> {
     messages.value.push({ ...message, id: nextId++ });
@@ -75,7 +72,6 @@ function mentioned(id: string): void {
             :min-rows="1"
             :max-rows="6"
             :mentions="searchPeople"
-            :labels="labels"
             :placeholder="t('chat.placeholder')"
             :label="t('chat.title')"
             @send="send"
