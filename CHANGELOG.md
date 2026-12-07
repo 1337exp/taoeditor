@@ -7,6 +7,8 @@
 - The engine: `setRef(id | null)` (the spaces at the edges of a selection stay out; a caret in a ref acts on all of it), `refAt()`, `insertRef(trigger, item)`, and `MentionHooks.as: 'ref'` for the `@` trigger. Clearing the formatting keeps a ref like a link. Pasted `span[data-ref]` counts only with a good id.
 - The core: `toHtml` renders `<span class="tao-ref" data-ref="id">`, plain text is just the words; Markdown reads and writes `[words](ref:id)` (an image is never a ref).
 - `TaoEditorView`: a ref is a button with `ref-open(id)` when the app listens, like a mention.
+- The rows of the lists after `@` and in «Link to…» are as tall as a menu row: under TaoUI the bridge gives them the padding of a TaoUI control, with the size and density of where the editor is (`--te-item-padding-y`, `--te-item-padding-x`). The «Link to…» popup has more room around its parts.
+- The popups of the toolbar stay under their button while the page scrolls (with `sticky` the toolbar stays and the component moved, and the popup went with it); the list after `@` stays under its `@`; a scroll hides the tooltip of a ref.
 - The demo: the article has a fake book to link to, a «Show links» switch, and refs in Features.
 
 ## 0.6.0

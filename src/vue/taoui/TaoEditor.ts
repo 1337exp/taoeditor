@@ -367,6 +367,21 @@ export const TaoEditor = defineComponent({
             editor.value?.focus();
         };
 
+        // the list after @ goes under the @
+        const placeSuggest = (at: MentionTrigger): void => {
+            const handle = editor.value;
+            const box = root.value;
+            if (!handle || !box) return;
+            try {
+                const c = handle.view.coordsAtPos(at.from);
+                const r = box.getBoundingClientRect();
+                const next = { x: c.left - r.left, y: c.bottom - r.top };
+                const now = suggestAt.value;
+                if (Math.abs(now.x - next.x) > 0.5 || Math.abs(now.y - next.y) > 0.5) suggestAt.value = next;
+            } catch {
+                // no layout: the list stays where it was
+            }
+        };
         const onTrigger = (at: MentionTrigger | null): void => {
             trigger.value = at;
             const my = ++lookup;
@@ -374,17 +389,7 @@ export const TaoEditor = defineComponent({
                 people.value = [];
                 return;
             }
-            const handle = editor.value;
-            const box = root.value;
-            if (handle && box) {
-                try {
-                    const c = handle.view.coordsAtPos(at.from);
-                    const r = box.getBoundingClientRect();
-                    suggestAt.value = { x: c.left - r.left, y: c.bottom - r.top };
-                } catch {
-                    // no layout: the list stays where it was
-                }
-            }
+            placeSuggest(at);
             Promise.resolve((props.mentions ?? (atRefs() ? props.refs : undefined))?.(at.query) ?? [])
                 .then((list) => {
                     if (my !== lookup) return;
@@ -530,7 +535,7 @@ export const TaoEditor = defineComponent({
             { open: () => tableOpen.value, button: '.tao-editor-table-button', popup: '.tao-editor-table', pos: tablePos },
             { open: () => refsOpen.value, button: '.tao-editor-ref-button', popup: '.tao-editor-refs', pos: refsPos },
         ];
-        onUpdated(() => {
+        const placeMenus = (): void => {
             const box = root.value;
             if (!box) return;
             for (const menu of menus) {
@@ -552,6 +557,19 @@ export const TaoEditor = defineComponent({
                 // only when it moved: setting the same place again would draw again for ever
                 if (!now || Math.abs(now.left - left) > 0.5 || Math.abs(now.top - top) > 0.5) menu.pos.value = { left, top };
             }
+        };
+        onUpdated(placeMenus);
+        // The page or a box around it scrolled, or the window changed: the component moved, but a sticky toolbar did not.
+        // The open popup follows its button again, the list after @ its @; the tooltip of a ref goes (the pointer is
+        // no longer over it).
+        const onScroll = (): void => {
+            placeMenus();
+            if (trigger.value) placeSuggest(trigger.value);
+            if (refTip.value) refTip.value = null;
+        };
+        onMounted(() => {
+            window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+            window.addEventListener('resize', onScroll, { passive: true });
         });
         onUpdated(() => {
             const el = floatEl.value;
@@ -578,6 +596,8 @@ export const TaoEditor = defineComponent({
         });
         onBeforeUnmount(() => {
             document.removeEventListener('pointerdown', closeOnOutside, true);
+            window.removeEventListener('scroll', onScroll, { capture: true });
+            window.removeEventListener('resize', onScroll);
             clearTimeout(tipTimer);
             editor.value?.destroy();
             editor.value = null;

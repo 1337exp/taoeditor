@@ -105,6 +105,26 @@ describe('«Link» in the toolbar', () => {
         expect(refsOf(m.model.value)).toEqual([undefined, 'k2', undefined]);
     });
 
+    it('stays under its button when the page scrolls (a sticky toolbar stays, the component moves)', async () => {
+        const m = mount({ refs: search }, para({ type: 'text', text: 'Meet kaid now' }));
+        await nextTick();
+        select(m.engine(), 6, 10);
+        await nextTick();
+        const button = linkButton(m.host)!;
+        const box = m.host.querySelector<HTMLElement>('.tao-editor-root')!;
+        const rect = (top: number, height: number) => () => ({ top, bottom: top + height, left: 0, right: 40, width: 40, height, x: 0, y: top, toJSON: () => ({}) });
+        Object.defineProperty(button, 'getBoundingClientRect', { configurable: true, value: rect(10, 20) });
+        Object.defineProperty(box, 'getBoundingClientRect', { configurable: true, value: rect(0, 500) });
+        button.click();
+        await flush();
+        expect(popup(m.host)!.style.top).toBe('34px');
+        // the page scrolled down by 100: the component went up, the toolbar stuck at the top of the screen
+        Object.defineProperty(box, 'getBoundingClientRect', { configurable: true, value: rect(-100, 500) });
+        window.dispatchEvent(new Event('scroll'));
+        await flush();
+        expect(popup(m.host)!.style.top).toBe('134px');
+    });
+
     it('typing in the search asks again; a click on an item chooses it; nothing found is said', async () => {
         const m = mount({ refs: search }, para({ type: 'text', text: 'the harbour' }));
         await nextTick();
@@ -248,6 +268,13 @@ describe('opening a ref, and the tooltip', () => {
             expect(tip.querySelector('.tao-editor-ref-tip-hint')!.textContent).toBe('character');
             [...tip.querySelectorAll('button')].find((b) => b.textContent === 'Open')!.click();
             expect(m.opened).toEqual(['k2']);
+            // a scroll takes the ref from under the pointer: the tooltip goes at once
+            window.dispatchEvent(new Event('scroll'));
+            await nextTick();
+            expect(m.host.querySelector('.tao-editor-ref-tip')).toBeNull();
+            span(m.host).dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+            await nextTick();
+            expect(m.host.querySelector('.tao-editor-ref-tip')).not.toBeNull();
             span(m.host).dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
             vi.advanceTimersByTime(300);
             await nextTick();

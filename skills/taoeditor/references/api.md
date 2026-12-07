@@ -83,4 +83,4 @@ Colours are stored as `#rrggbb`. Black ink and white paper in pasted HTML are ig
 ## Styling variables (`--te-*`)
 
 Read with built-in fallbacks, so the editor looks right without TaoUI. The bridge `taoui.css` maps the themed ones (colours, fonts, radii,
-shadows) to TaoUI tokens. The dotted line of a ref: `--te-ref-line`. Sizes you set yourself: `--te-min-height`, `--te-max-height`, `--te-sticky-top`, `--te-block-gap`, `--te-z`.
+shadows) to TaoUI tokens. The dotted line of a ref: `--te-ref-line`. The rows of the lists after `@` and in «Link to…»: `--te-item-padding-y`, `--te-item-padding-x` (the bridge sets them to the padding of a TaoUI control). Sizes you set yourself: `--te-min-height`, `--te-max-height`, `--te-sticky-top`, `--te-block-gap`, `--te-z`.

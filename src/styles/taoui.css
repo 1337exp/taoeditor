@@ -55,3 +55,11 @@
     --te-field-radius: var(--tao-radius-control);
     --te-placeholder: var(--tao-color-input-placeholder);
 }
+
+/* The rows of the lists (the people after @, «Link to…»): the padding of a TaoUI control, so a row is as tall as a
+   TaoUI menu row. Set on the lists, not on :root: a variable is resolved where it is set, and a size or density
+   class on a container above the editor must reach them. */
+:where(.tao-editor-suggest, .tao-editor-refs) {
+    --te-item-padding-y: var(--tao-control-padding-y);
+    --te-item-padding-x: var(--tao-control-padding-x);
+}
