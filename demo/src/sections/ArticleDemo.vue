@@ -2,7 +2,7 @@
 import { TaoButton, TaoSegmented, TaoSegmentedOption, TaoSwitch, toast } from '@1337exp/taoui';
 import { PROFILES, toHtml, toPlainText, type Doc } from '@1337exp/taoeditor/core';
 import { TaoEditorView } from '@1337exp/taoeditor/vue';
-import { TaoEditor } from '@1337exp/taoeditor/vue/taoui';
+import { DEFAULT_TOOLBAR, TaoEditor } from '@1337exp/taoeditor/vue/taoui';
 import { computed, ref } from 'vue';
 import { t } from '../i18n';
 import { bookInfo, searchBook } from '../book';
@@ -12,6 +12,8 @@ import { SAMPLE_ARTICLE } from '../samples';
 const doc = ref<Doc | null>(JSON.parse(JSON.stringify(SAMPLE_ARTICLE)) as Doc);
 const view = ref<'reader' | 'json' | 'html' | 'text'>('reader');
 const showRefs = ref(true);
+// linking is the main tool of a book: «Link to…» first, a group of its own (a name given twice shows where it comes first)
+const tools = [['ref'], ...DEFAULT_TOOLBAR] as const;
 
 /** A ref was opened (Ctrl/Cmd+click, «Open»): the app would show the character or the place. */
 function opened(id: string): void {
@@ -46,6 +48,7 @@ function setView(value: string | number | boolean | undefined): void {
             :refs="searchBook"
             :ref-info="bookInfo"
             :show-refs="showRefs"
+            :tools="tools"
             :label="t('article.title')"
             @ref-open="opened"
         />

@@ -2,9 +2,9 @@
 import { TextSelection } from 'prosemirror-state';
 import { createApp, h, nextTick, ref, type App } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
-import { toPlainText, type Doc } from '../../src/core';
+import { toPlainText, withoutFeatures, type Doc } from '../../src/core';
 import type { EditorHandle } from '../../src/editor';
-import { TaoEditor } from '../../src/vue/taoui';
+import { DEFAULT_TOOLBAR, TaoEditor } from '../../src/vue/taoui';
 import { press, runs, type } from '../editor/helpers';
 
 const apps: App[] = [];
@@ -63,6 +63,48 @@ describe('the toolbar follows the profile, in the order of Gmail\'s bar', () => 
         expect(btn(m.host, 'Numbered list').title).toBe('Numbered list (Ctrl+Shift+7)');
         expect(btn(m.host, 'Bulleted list').title).toBe('Bulleted list (Ctrl+Shift+8)');
         expect(btn(m.host, 'Quote').title).toBe('Quote (Ctrl+Shift+9)');
+    });
+});
+
+describe('the app sets the toolbar: `tools`', () => {
+    // the buttons in order, a separator as «|»
+    const row = (host: HTMLElement): string =>
+        [...host.querySelectorAll('.tao-editor-toolbar button, .tao-editor-toolbar [role="separator"]')]
+            .map((el) => (el.getAttribute('role') === 'separator' ? '|' : el.getAttribute('aria-label')!))
+            .filter((n) => n !== 'More')
+            .join(' ');
+
+    it('its groups, in its order, with a separator between them', async () => {
+        const m = mount({ profile: 'article', refs: () => [], tools: [['ref'], ['undo', 'redo'], ['bold', 'italic', 'link'], ['clear']] });
+        await nextTick();
+        expect(row(m.host)).toBe('Link to… | Undo Redo | Bold Italic Link | Clear formatting');
+    });
+
+    it('a button the profile or the app does not have is skipped, an empty group goes, a name twice shows once', async () => {
+        // no refs given: «Link to…» is not there; comment has no headings: no style button
+        const m = mount({ profile: 'comment', tools: [['ref', 'blockStyle'], ['bold', 'italic', 'bold'], ['quote']] });
+        await nextTick();
+        expect(row(m.host)).toBe('Bold Italic | Quote');
+    });
+
+    it('a button left out is not shown, its shortcut still works', async () => {
+        const m = mount({ profile: 'comment', tools: [['italic']] });
+        await nextTick();
+        expect(names(m.host)).toEqual(['Italic']);
+        type(m.engine(), 'word');
+        selectText(m.engine(), 1, 5);
+        press(m.engine(), 'b', { ctrlKey: true });
+        expect(runs(m.engine())).toEqual([['word', 'bold']]);
+    });
+
+    it('without it the default layout; the code block has its own button, with or without inline code', async () => {
+        const m = mount({ profile: 'comment' });
+        const d = mount({ profile: 'comment', tools: DEFAULT_TOOLBAR });
+        const c = mount({ profile: withoutFeatures('comment', { marks: ['code'] }) });
+        await nextTick();
+        expect(names(d.host)).toEqual(names(m.host));
+        expect(names(c.host)).toContain('Code block');
+        expect(names(c.host)).not.toContain('Code');
     });
 });
 

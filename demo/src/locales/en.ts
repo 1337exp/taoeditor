@@ -65,7 +65,7 @@ export const en = {
     },
     article: {
         title: 'Article',
-        hint: 'The widest profile: lists, quotes, code, indents, alignment, sizes, colours. Paragraphs have a gap, like on a page. Select words and press «Link to…» (Ctrl+Shift+L) to tie them to a character or a place of the book.',
+        hint: 'The widest profile: lists, quotes, code, indents, alignment, sizes, colours. Paragraphs have a gap, like on a page. Select words and press «Link to…» (Ctrl+Shift+L) to tie them to a character or a place of the book. The page puts that button first: the app sets the toolbar.',
         load: 'Load the sample',
         clear: 'Clear',
         reader: 'What a reader sees',

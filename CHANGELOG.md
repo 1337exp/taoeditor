@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **`TaoEditor`: `tools` sets the toolbar**, asked by app-storyteller (its main button, «Link to…», first and apart). Groups of buttons in order, a separator between them, the first group never folds into «More»: `tools: [['ref'], ['undo', 'redo'], ['bold', 'italic']]`. A button is named by its key in the labels (`ToolName`). A button the profile does not have is skipped (and «Link to…» without `refs`), an empty group goes, a name given twice shows where it comes first, so `[['ref'], ...DEFAULT_TOOLBAR]` moves one button to the front. A button left out is only not shown: its shortcut still works; to take a feature away use the profile. Without `tools` the toolbar is as before (`DEFAULT_TOOLBAR`). New exports `DEFAULT_TOOLBAR`, types `ToolName`, `ToolbarLayout`.
+- The code block button no longer needs the inline code mark: a profile with `codeBlock` and without `code` now has it.
+- The demo: in the article «Link to…» stands first, set with `tools`.
+
 ## 0.7.0
 
 - **Refs: any words can point at something of the app** (a character, a place of a book), asked by app-storyteller. A new mark `ref` with an `id` (the form of a mention id); the words stay exactly as written. In `article` only (`comment` and `chat` drop it and keep the words); never together with a link (a stored document keeps the link, the editor the one set last); not inclusive: typing right after it is plain text.

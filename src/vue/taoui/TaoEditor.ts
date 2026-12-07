@@ -129,7 +129,54 @@ const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 const key = (letter: string, shift = false, alt = false): string =>
     mac ? `${shift ? '⇧' : ''}${alt ? '⌥' : ''}⌘${letter}` : `${'Ctrl+'}${alt ? 'Alt+' : ''}${shift ? 'Shift+' : ''}${letter}`;
 
-const MARK_BUTTONS: readonly { mark: keyof TaoEditorLabels & string; icon: string; shortcut?: string }[] = [
+/**
+ * A button of the toolbar, named by its key in the labels. / Кнопка панели, названная своим ключом в текстах.
+ */
+export type ToolName =
+    | 'undo'
+    | 'redo'
+    | 'blockStyle'
+    | 'size'
+    | 'bold'
+    | 'italic'
+    | 'underline'
+    | 'strike'
+    | 'superscript'
+    | 'subscript'
+    | 'code'
+    | 'codeBlock'
+    | 'spoiler'
+    | 'link'
+    | 'ref'
+    | 'colors'
+    | 'align'
+    | 'numbered'
+    | 'bulleted'
+    | 'outdent'
+    | 'indent'
+    | 'quote'
+    | 'table'
+    | 'clear';
+
+/**
+ * The toolbar: groups of buttons, in order, with a separator between the groups; the first group never folds into «More».
+ * A button shows only where the profile has it (and «Link to…» only with `refs`); a button left out is not shown, its shortcut
+ * still works. Empty groups go.
+ * Панель: группы кнопок по порядку, между группами разделитель; первая группа никогда не уходит в «Ещё». Кнопка видна, только
+ * если она есть в профиле («Связать» только с `refs`); не названная кнопка не показывается, её сочетание клавиш работает.
+ */
+export type ToolbarLayout = readonly (readonly ToolName[])[];
+
+/** The toolbar by default, in the order of Gmail's bar. / Панель по умолчанию, в порядке панели Gmail. */
+export const DEFAULT_TOOLBAR: ToolbarLayout = [
+    ['undo', 'redo'],
+    ['blockStyle', 'size'],
+    ['bold', 'italic', 'underline', 'strike', 'superscript', 'subscript', 'code', 'codeBlock', 'spoiler', 'link', 'ref', 'colors'],
+    ['align', 'numbered', 'bulleted', 'outdent', 'indent', 'quote', 'table'],
+    ['clear'],
+];
+
+const MARK_BUTTONS: readonly { mark: ToolName; icon: string; shortcut?: string }[] = [
     { mark: 'bold', icon: 'te-bold', shortcut: key('B') },
     { mark: 'italic', icon: 'te-italic', shortcut: key('I') },
     { mark: 'underline', icon: 'te-underline', shortcut: key('U') },
@@ -195,6 +242,12 @@ export const TaoEditor = defineComponent({
         fill: { type: Boolean, default: false },
         /** The toolbar floats over the selection instead of standing above the field. / Панель висит над выделением. */
         floating: { type: Boolean, default: false },
+        /**
+         * Which buttons the toolbar has and in what groups (`ToolbarLayout`): `[['ref'], ['undo', 'redo'], ['bold', 'italic']]`.
+         * The first group never folds into «More». Without it `DEFAULT_TOOLBAR`.
+         * Какие кнопки в панели и какими группами: первая группа никогда не уходит в «Ещё». Без него `DEFAULT_TOOLBAR`.
+         */
+        tools: { type: Array as PropType<ToolbarLayout>, default: undefined },
         /**
          * Looks people up for `@`: gets what was typed after it, returns people (now or as a promise). Without it `@` is
          * just a character. The app decides who may be mentioned and must check the ids it receives.
@@ -764,79 +817,85 @@ export const TaoEditor = defineComponent({
                 h('span', { class: 'tao-editor-suggest-label' }, item.label),
                 item.hint ? h('span', { class: 'tao-editor-suggest-hint' }, item.hint) : null,
             ];
-            // The order of Gmail's bar: undo and redo, the marks, the blocks, clear formatting.
-            const history = !features.includes('history') ? [] : [
-                tool(text.undo, 'tao-undo', () => handle?.undo(), { off: !(handle?.canUndo() ?? false) }),
-                tool(text.redo, 'tao-redo', () => handle?.redo(), { off: !(handle?.canRedo() ?? false) }),
-            ];
-            // like Gmail's groups: the style and the size, then the marks and colours, then the blocks
-            const styleTools = [
-                ...(nodes.includes('heading')
-                    ? [tool(text.blockStyle, 'te-heading', () => toggleMenu('style'), { pressed: styleOpen.value, class: 'tao-editor-style-button' })]
-                    : []),
-                ...(marks.includes('size')
-                    ? [tool(text.size, 'te-size', () => toggleMenu('size'), { pressed: sizeOpen.value, class: 'tao-editor-size-button' })]
-                    : []),
-            ];
-            const markTools = [
-                // the code block stands next to the inline code: the two are one idea
-                ...MARK_BUTTONS.filter((b) => marks.includes(b.mark)).flatMap((b) => [
-                    tool(text[b.mark], b.icon, () => handle?.toggleMark(b.mark), { shortcut: b.shortcut, pressed: handle?.isMarkActive(b.mark) ?? false }),
-                    ...(b.mark === 'code' && nodes.includes('codeBlock')
-                        ? [tool(text.codeBlock, 'te-code-block', () => handle?.toggleCodeBlock(), { pressed: handle?.isBlockActive('codeBlock') ?? false })]
-                        : []),
-                ]),
-                ...(marks.includes('link')
-                    ? [
-                          tool(text.link, 'te-link', () => {
-                              linkOpen.value = !linkOpen.value;
-                              linkError.value = false;
-                          }, { pressed: linkOpen.value || (handle?.isMarkActive('link') ?? false) }),
-                      ]
-                    : []),
-                ...(marks.includes('ref') && props.refs
-                    ? [
-                          tool(text.ref, 'te-ref', openRefs, {
-                              shortcut: key('L', true),
-                              pressed: refsOpen.value || (handle?.refAt() ?? null) !== null,
-                              // nothing to link: a caret outside a ref
-                              off: !hasSelection && (handle?.refAt() ?? null) === null,
-                              class: 'tao-editor-ref-button',
-                          }),
-                      ]
-                    : []),
-                ...(marks.includes('color') || marks.includes('background')
-                    ? [
-                          tool(text.colors, 'te-color', () => {
-                              toggleMenu('colors');
-                          }, { pressed: colorsOpen.value, class: 'tao-editor-colors-button' }),
-                      ]
-                    : []),
-            ];
-            const alignIcon = { left: 'tao-align-left', center: 'tao-align-center', right: 'tao-align-right', justify: 'te-align-justify' }[handle?.alignOf() ?? 'left'];
-            const blockTools = [
-                ...(features.includes('align')
-                    ? [tool(text.align, alignIcon, () => toggleMenu('align'), { pressed: alignOpen.value, class: 'tao-editor-align-button' })]
-                    : []),
-                ...(nodes.includes('orderedList') ? [tool(text.numbered, 'te-list-ordered', () => handle?.toggleList('orderedList'), { shortcut: key('7', true), pressed: handle?.isBlockActive('orderedList') ?? false })] : []),
-                ...(nodes.includes('bulletList') ? [tool(text.bulleted, 'te-list-bullet', () => handle?.toggleList('bulletList'), { shortcut: key('8', true), pressed: handle?.isBlockActive('bulletList') ?? false })] : []),
-                ...(features.includes('indent')
-                    ? [
-                          tool(text.outdent, 'te-outdent', () => handle?.outdent(), { off: !(handle?.canOutdent() ?? false) }),
-                          tool(text.indent, 'te-indent', () => handle?.indent(), { off: !(handle?.canIndent() ?? false) }),
-                      ]
-                    : []),
-                ...(nodes.includes('blockquote') ? [tool(text.quote, 'te-quote', () => handle?.toggleQuote(), { shortcut: key('9', true), pressed: handle?.isBlockActive('blockquote') ?? false })] : []),
-                ...(nodes.includes('table') ? [tool(text.table, 'te-table', () => {
+            // Every button the profile has, by its name; the layout (`tools`) says which of them show and in what groups.
+            const buttons: Partial<Record<ToolName, VNode>> = {};
+            if (features.includes('history')) {
+                buttons.undo = tool(text.undo, 'tao-undo', () => handle?.undo(), { off: !(handle?.canUndo() ?? false) });
+                buttons.redo = tool(text.redo, 'tao-redo', () => handle?.redo(), { off: !(handle?.canRedo() ?? false) });
+            }
+            if (nodes.includes('heading')) {
+                buttons.blockStyle = tool(text.blockStyle, 'te-heading', () => toggleMenu('style'), { pressed: styleOpen.value, class: 'tao-editor-style-button' });
+            }
+            if (marks.includes('size')) {
+                buttons.size = tool(text.size, 'te-size', () => toggleMenu('size'), { pressed: sizeOpen.value, class: 'tao-editor-size-button' });
+            }
+            for (const b of MARK_BUTTONS) {
+                if (marks.includes(b.mark)) {
+                    buttons[b.mark] = tool(text[b.mark], b.icon, () => handle?.toggleMark(b.mark), { shortcut: b.shortcut, pressed: handle?.isMarkActive(b.mark) ?? false });
+                }
+            }
+            if (nodes.includes('codeBlock')) {
+                buttons.codeBlock = tool(text.codeBlock, 'te-code-block', () => handle?.toggleCodeBlock(), { pressed: handle?.isBlockActive('codeBlock') ?? false });
+            }
+            if (marks.includes('link')) {
+                buttons.link = tool(text.link, 'te-link', () => {
+                    linkOpen.value = !linkOpen.value;
+                    linkError.value = false;
+                }, { pressed: linkOpen.value || (handle?.isMarkActive('link') ?? false) });
+            }
+            if (marks.includes('ref') && props.refs) {
+                buttons.ref = tool(text.ref, 'te-ref', openRefs, {
+                    shortcut: key('L', true),
+                    pressed: refsOpen.value || (handle?.refAt() ?? null) !== null,
+                    // nothing to link: a caret outside a ref
+                    off: !hasSelection && (handle?.refAt() ?? null) === null,
+                    class: 'tao-editor-ref-button',
+                });
+            }
+            if (marks.includes('color') || marks.includes('background')) {
+                buttons.colors = tool(text.colors, 'te-color', () => {
+                    toggleMenu('colors');
+                }, { pressed: colorsOpen.value, class: 'tao-editor-colors-button' });
+            }
+            if (features.includes('align')) {
+                const alignIcon = { left: 'tao-align-left', center: 'tao-align-center', right: 'tao-align-right', justify: 'te-align-justify' }[handle?.alignOf() ?? 'left'];
+                buttons.align = tool(text.align, alignIcon, () => toggleMenu('align'), { pressed: alignOpen.value, class: 'tao-editor-align-button' });
+            }
+            if (nodes.includes('orderedList')) {
+                buttons.numbered = tool(text.numbered, 'te-list-ordered', () => handle?.toggleList('orderedList'), { shortcut: key('7', true), pressed: handle?.isBlockActive('orderedList') ?? false });
+            }
+            if (nodes.includes('bulletList')) {
+                buttons.bulleted = tool(text.bulleted, 'te-list-bullet', () => handle?.toggleList('bulletList'), { shortcut: key('8', true), pressed: handle?.isBlockActive('bulletList') ?? false });
+            }
+            if (features.includes('indent')) {
+                buttons.outdent = tool(text.outdent, 'te-outdent', () => handle?.outdent(), { off: !(handle?.canOutdent() ?? false) });
+                buttons.indent = tool(text.indent, 'te-indent', () => handle?.indent(), { off: !(handle?.canIndent() ?? false) });
+            }
+            if (nodes.includes('blockquote')) {
+                buttons.quote = tool(text.quote, 'te-quote', () => handle?.toggleQuote(), { shortcut: key('9', true), pressed: handle?.isBlockActive('blockquote') ?? false });
+            }
+            if (nodes.includes('table')) {
+                buttons.table = tool(text.table, 'te-table', () => {
                     tableFrom.value = 'toolbar';
                     toggleMenu('table');
-                }, { pressed: (tableOpen.value && tableFrom.value === 'toolbar') || (handle?.inTable() ?? false), class: 'tao-editor-table-button' })] : []),
-            ];
-            const clearTools = marks.some((m) => m !== 'link') ? [tool(text.clear, 'te-clear', () => handle?.clearFormatting())] : [];
+                }, { pressed: (tableOpen.value && tableFrom.value === 'toolbar') || (handle?.inTable() ?? false), class: 'tao-editor-table-button' });
+            }
+            if (marks.some((m) => m !== 'link')) buttons.clear = tool(text.clear, 'te-clear', () => handle?.clearFormatting());
 
             const panel: VNode[] = [];
             if (props.toolbar) {
-                const groups = [history, styleTools, markTools, blockTools, clearTools].filter((g) => g.length > 0);
+                // a button named twice shows once, where it is named first
+                const seen = new Set<ToolName>();
+                const groups = (props.tools ?? DEFAULT_TOOLBAR)
+                    .map((names) =>
+                        names.flatMap((name) => {
+                            const button = buttons[name];
+                            if (!button || seen.has(name)) return [];
+                            seen.add(name);
+                            return [button];
+                        }),
+                    )
+                    .filter((g) => g.length > 0);
                 panel.push(
                     h(TaoToolbar, { key: 'toolbar', label: text.toolbar, size: toolSize, variant: 'plain', class: 'tao-editor-toolbar', ...(props.floating ? {} : { overflow: true, overflowLabel: text.more }) }, () =>
                         groups.flatMap((group, i) => [...(i > 0 ? [h(TaoToolbarSeparator, { key: `sep-${i}` })] : []), h(TaoToolbarGroup, { key: `group-${i}`, pinned: i === 0 }, () => group)]),
