@@ -85,7 +85,8 @@ describe('the @ trigger', () => {
         const { ed, last } = setup();
         type(ed, 'a @b');
         expect(last()?.query).toBe('b');
-        ed.setDoc({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'other text' }] }] });
+        ed.setDoc({ v: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'other text' }] }] });
+        expect(toPlainText(ed.getDoc())).toBe('other text');
         expect(last()).toBeNull();
         type(ed, ' @c');
         expect(last()?.query).toBe('c');

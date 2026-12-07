@@ -44,6 +44,9 @@
 
     /* the floating panel */
     --te-panel-bg: var(--tao-color-surface-raised);
+    /* the sticky toolbar: the ground of the page, it is part of the page and not a popup over it; an editor on another
+       surface (a block of TaoWorkbench: `--tao-workbench-block-bg`) gives it that one */
+    --te-sticky-bg: var(--tao-color-bg);
     --te-panel-radius: var(--tao-radius-panel);
     --te-panel-shadow: var(--tao-shadow-md);
 
@@ -62,13 +65,6 @@
 :where(.tao-editor-suggest, .tao-editor-refs) {
     --te-item-padding-y: var(--tao-control-padding-y);
     --te-item-padding-x: var(--tao-control-padding-x);
-}
-
-/* The sticky toolbar: the ground of the page under it, so it reads as a part of the page, not as a popup. In a
-   TaoWorkbench that is the ground of its blocks (`--tao-workbench-block-bg`, TaoUI 6.17.0), elsewhere the page's.
-   Set on the editor, where the workbench token is seen; a surface of another colour sets `--te-sticky-bg` itself. */
-:where(.tao-editor-root--sticky) {
-    --te-sticky-bg: var(--tao-workbench-block-bg, var(--tao-color-bg));
 }
 
 /* The tooltip of a ref: the padding of a TaoUI tooltip. */
