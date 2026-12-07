@@ -13,8 +13,10 @@
  * Единственное место, которое импортирует TaoUI; движок и показ о нём не знают.
  */
 import {
+    TaoAvatar,
     TaoButton,
     TaoColorInput,
+    TaoIcon,
     TaoInput,
     TaoToolbar,
     TaoToolbarGroup,
@@ -23,7 +25,7 @@ import {
     useTaoLocale,
     type TaoSize,
 } from '@1337exp/taoui';
-import { defineComponent, h, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, watch, type PropType, type VNode } from 'vue';
+import { defineComponent, getCurrentInstance, h, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, watch, type PropType, type VNode } from 'vue';
 import { SIZES, emptyDoc, resolveProfile, type Doc, type Profile, type ProfileName } from '../../core';
 import { createEditor, type EditorHandle, type MentionTrigger, type SubmitMode, type TableCommand } from '../../editor';
 import { DEFAULT_EMOJI } from './emoji';
@@ -59,6 +61,8 @@ registerTaoIcons({
     'te-spoiler': {
         body: '<path d="M4 4l16 16"/><path d="M10.2 6.2A9 9 0 0112 6c4.5 0 7.5 3.6 8.5 6a12.5 12.5 0 01-2.6 3.5M6.5 8C4.9 9.2 3.8 10.8 3.5 12c1 2.4 4 6 8.5 6 1.3 0 2.5-.3 3.5-.8"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/>',
     },
+    // a tag: the text names something of the app
+    'te-ref': { body: '<path d="M4 12.2V5.5A1.5 1.5 0 015.5 4h6.7l7.3 7.3a1.5 1.5 0 010 2.1l-6.1 6.1a1.5 1.5 0 01-2.1 0z"/><path d="M8.5 8.5h.01"/>' },
     'te-link': {
         body: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
     },
@@ -70,6 +74,24 @@ export interface MentionItem {
     label: string;
     /** A second line: a login, a role. */
     hint?: string;
+}
+
+/**
+ * One thing a ref can point at (a character, a place), in the list of «Link» and of `@` when the editor takes refs. `id` is what is
+ * stored, `label` what the list shows and `@` puts in. `icon` is a TaoIcon name, `avatar` a picture (one of them is shown).
+ * То, на что может указывать метка (персонаж, место): в списке «Связать» и `@`. `id` хранится, `label` виден в списке и
+ * вставляется по `@`. `icon` имя TaoIcon, `avatar` картинка (показывается одно из них).
+ */
+export interface RefItem extends MentionItem {
+    icon?: string;
+    avatar?: string;
+}
+
+/** What the tooltip of a ref says: its name now, or that it is gone (`missing`, or nothing returned). / Что говорит подсказка метки. */
+export interface RefInfo {
+    label: string;
+    hint?: string;
+    missing?: boolean;
 }
 
 let listCounter = 0;
@@ -177,6 +199,25 @@ export const TaoEditor = defineComponent({
          * символ. Кого можно упомянуть, решает приложение; полученные id оно обязано проверять.
          */
         mentions: { type: Function as PropType<(query: string) => MentionItem[] | Promise<MentionItem[]>>, default: undefined },
+        /**
+         * Looks up what a ref can point at (0.7.0, a profile with the `ref` mark, `article`): gets a query, returns items now or as a
+         * promise. With it the toolbar has «Link» (Ctrl/Cmd+Shift+L) for the selected text, and `@` puts in the chosen name as text
+         * with a ref, unless `mentions` is set (then `@` is for people). The app must check the ids it receives.
+         * Ищет, на что может указывать метка: получает запрос, возвращает варианты сразу или промисом. С ней в панели есть «Связать»
+         * для выделенного текста, а `@` вставляет выбранное имя текстом с меткой, если не задан `mentions` (тогда `@` для людей).
+         */
+        refs: { type: Function as PropType<(query: string) => RefItem[] | Promise<RefItem[]>>, default: undefined },
+        /**
+         * What a ref is now, for the tooltip on hover and the «Link» list: `{ label, hint?, missing? }`; `missing` or nothing
+         * returned says «not found» (the thing was deleted). Without it the tooltip has only the «Open» button (with `@ref-open`).
+         * Что сейчас за меткой, для подсказки при наведении: `missing` или пустой ответ дают «не найдено».
+         */
+        refInfo: { type: Function as PropType<(id: string) => RefInfo | null | undefined>, default: undefined },
+        /**
+         * Show refs with a quiet dotted line (default). `false` hides it until the pointer is over the text («Show links» in the app).
+         * Показывать метки тихим пунктиром (по умолчанию). `false` прячет его, пока над текстом нет указателя.
+         */
+        showRefs: { type: Boolean, default: true },
         /** A button in the corner of the field with a list of emoji (plain text). / Кнопка эмодзи в углу поля. */
         emoji: { type: Boolean, default: false },
         /** Own emoji for the picker. / Свои эмодзи для выбора. */
@@ -196,6 +237,8 @@ export const TaoEditor = defineComponent({
         send: (_doc: Doc) => true,
         focus: () => true,
         blur: () => true,
+        /** Open what a ref points at: Ctrl/Cmd+click on it, or «Open» in its tooltip or in the «Link» popup. */
+        'ref-open': (_id: string) => true,
     },
     setup(props, { emit, expose }) {
         const host = ref<HTMLElement | null>(null);
@@ -225,6 +268,20 @@ export const TaoEditor = defineComponent({
         const stylePos = ref<{ left: number; top: number } | null>(null);
         const tableOpen = ref(false);
         const tablePos = ref<{ left: number; top: number } | null>(null);
+        // «Link»: a search over what refs can point at, for the selection or the ref at the caret
+        const refsOpen = ref(false);
+        const refsPos = ref<{ left: number; top: number } | null>(null);
+        const refQuery = ref('');
+        const refItems = shallowRef<readonly RefItem[]>([]);
+        const refChosen = ref(0);
+        const refSearched = ref(false); // an answer came: "nothing found" is said only then
+        let refLookup = 0;
+        const refsListId = `${listId}-refs`;
+        // the tooltip of the ref under the pointer
+        const refTip = ref<{ id: string; left: number; top: number } | null>(null);
+        let tipTimer: ReturnType<typeof setTimeout> | undefined;
+        const instance = getCurrentInstance();
+        const listensOpen = (): boolean => !!instance?.vnode.props && ('onRefOpen' in instance.vnode.props || 'onRef-open' in instance.vnode.props);
         // The table menu opens from the toolbar button or from a small button at the corner of the cell with the caret
         // (a long table may be far from the toolbar). The popup is placed under whichever opened it.
         const tableFrom = ref<'toolbar' | 'cell'>('toolbar');
@@ -239,14 +296,15 @@ export const TaoEditor = defineComponent({
             sizeOpen.value = false;
             styleOpen.value = false;
             tableOpen.value = false;
+            refsOpen.value = false;
         };
-        const toggleMenu = (which: 'colors' | 'align' | 'size' | 'style' | 'table'): void => {
-            const open = { colors: colorsOpen, align: alignOpen, size: sizeOpen, style: styleOpen, table: tableOpen }[which];
+        const toggleMenu = (which: 'colors' | 'align' | 'size' | 'style' | 'table' | 'refs'): void => {
+            const open = { colors: colorsOpen, align: alignOpen, size: sizeOpen, style: styleOpen, table: tableOpen, refs: refsOpen }[which];
             const was = open.value;
             closeMenus();
             open.value = !was;
             gridAt.value = { row: 0, column: 0 };
-            const pos = { colors: colorsPos, align: alignPos, size: sizePos, style: stylePos, table: tablePos }[which];
+            const pos = { colors: colorsPos, align: alignPos, size: sizePos, style: stylePos, table: tablePos, refs: refsPos }[which];
             pos.value = null; // measured again after it is drawn
         };
 
@@ -298,12 +356,15 @@ export const TaoEditor = defineComponent({
             }
         };
 
+        // `@` serves people when `mentions` is set, else refs when `refs` is set and the profile has them
+        const atRefs = (): boolean => !props.mentions && !!props.refs && (resolveProfile(props.profile).marks as readonly string[]).includes('ref');
         const choose = (item: MentionItem): void => {
             const at = trigger.value;
-            if (!at || !editor.value?.insertMention(at, { id: item.id, label: item.label })) return;
+            const put = { id: item.id, label: item.label };
+            if (!at || !(atRefs() ? editor.value?.insertRef(at, put) : editor.value?.insertMention(at, put))) return;
             trigger.value = null;
             people.value = [];
-            editor.value.focus();
+            editor.value?.focus();
         };
 
         const onTrigger = (at: MentionTrigger | null): void => {
@@ -324,7 +385,7 @@ export const TaoEditor = defineComponent({
                     // no layout: the list stays where it was
                 }
             }
-            Promise.resolve(props.mentions?.(at.query) ?? [])
+            Promise.resolve((props.mentions ?? (atRefs() ? props.refs : undefined))?.(at.query) ?? [])
                 .then((list) => {
                     if (my !== lookup) return;
                     people.value = list.slice(0, 8);
@@ -344,6 +405,62 @@ export const TaoEditor = defineComponent({
             return true;
         };
 
+        const findRefs = (query: string): void => {
+            const my = ++refLookup;
+            Promise.resolve(props.refs?.(query) ?? [])
+                .then((list) => {
+                    if (my !== refLookup) return;
+                    refItems.value = list.slice(0, 8);
+                    refChosen.value = 0;
+                    refSearched.value = true;
+                })
+                .catch(() => {
+                    if (my === refLookup) refItems.value = [];
+                });
+        };
+        const refsInput = ref<HTMLElement | null>(null);
+        // Opens the list for the selection (searching for the selected words) or for the ref the caret is in.
+        const openRefs = (): void => {
+            const handle = editor.value;
+            if (!handle || !props.refs) return;
+            const { from, to, empty } = handle.view.state.selection;
+            const current = handle.refAt();
+            if (empty && !current) return;
+            const was = refsOpen.value;
+            toggleMenu('refs');
+            if (was) return;
+            const words = empty ? '' : handle.view.state.doc.textBetween(from, to, ' ').replace(/\s+/g, ' ').trim().slice(0, 64);
+            refQuery.value = words;
+            refItems.value = [];
+            refSearched.value = false;
+            findRefs(words);
+            // after the button gave the focus back to the text: the search field takes it
+            void nextTick(() => refsInput.value?.querySelector('input')?.focus());
+        };
+        const closeRefs = (): void => {
+            refsOpen.value = false;
+            editor.value?.focus();
+        };
+        const pickRef = (item: RefItem): void => {
+            editor.value?.setRef(item.id);
+            closeRefs();
+        };
+
+        // The tooltip: shown under a ref the pointer is over, kept while the pointer goes over to it.
+        const showTip = (span: HTMLElement): void => {
+            const box = root.value;
+            const id = span.getAttribute('data-ref');
+            if (!box || !id) return;
+            clearTimeout(tipTimer);
+            const s = span.getBoundingClientRect();
+            const r = box.getBoundingClientRect();
+            refTip.value = { id, left: Math.max(0, s.left - r.left), top: s.bottom - r.top + 4 };
+        };
+        const hideTip = (): void => {
+            clearTimeout(tipTimer);
+            tipTimer = setTimeout(() => (refTip.value = null), 250);
+        };
+
         const build = (doc: Doc | null | undefined): void => {
             editor.value?.destroy();
             trigger.value = null;
@@ -352,7 +469,7 @@ export const TaoEditor = defineComponent({
                 profile: props.profile,
                 doc: doc ?? undefined,
                 submit: props.submit,
-                mentions: props.mentions ? { onTrigger, onKey: onMentionKey } : undefined,
+                mentions: props.mentions || atRefs() ? { onTrigger, onKey: onMentionKey, as: props.mentions ? 'mention' : 'ref' } : undefined,
                 placeholder: props.placeholder,
                 label: props.label,
                 class: (props.spaced ?? resolveProfile(props.profile).spaced ?? false) ? 'tao-prose' : 'tao-prose tao-compact',
@@ -371,6 +488,28 @@ export const TaoEditor = defineComponent({
             handle.view.dom.addEventListener('focus', () => emit('focus'));
             handle.view.dom.addEventListener('keydown', (event) => {
                 if (event.key === 'Escape') closeMenus();
+                // «Link»: Ctrl/Cmd+Shift+L, by the place of the key (the same on any layout)
+                if (event.code === 'KeyL' && event.shiftKey && !event.altKey && (mac ? event.metaKey : event.ctrlKey) && props.refs && handle.schema.marks.ref) {
+                    event.preventDefault();
+                    openRefs();
+                }
+            });
+            // a click puts the caret; Ctrl/Cmd+click opens what the ref points at
+            handle.view.dom.addEventListener('click', (event) => {
+                if (!(event.ctrlKey || event.metaKey)) return;
+                const span = (event.target as Element | null)?.closest?.('.tao-ref[data-ref]');
+                const id = span?.getAttribute('data-ref');
+                if (!id) return;
+                event.preventDefault();
+                emit('ref-open', id);
+            });
+            handle.view.dom.addEventListener('mouseover', (event) => {
+                if (!props.refInfo && !listensOpen()) return;
+                const span = (event.target as Element | null)?.closest?.('.tao-ref[data-ref]');
+                if (span instanceof HTMLElement) showTip(span);
+            });
+            handle.view.dom.addEventListener('mouseout', (event) => {
+                if ((event.target as Element | null)?.closest?.('.tao-ref[data-ref]')) hideTip();
             });
             handle.view.dom.addEventListener('blur', () => emit('blur'));
             editor.value = handle;
@@ -386,6 +525,7 @@ export const TaoEditor = defineComponent({
             { open: () => sizeOpen.value, button: '.tao-editor-size-button', popup: '.tao-editor-size', pos: sizePos },
             { open: () => styleOpen.value, button: '.tao-editor-style-button', popup: '.tao-editor-style', pos: stylePos },
             { open: () => tableOpen.value, button: '.tao-editor-table-button', popup: '.tao-editor-table', pos: tablePos },
+            { open: () => refsOpen.value, button: '.tao-editor-ref-button', popup: '.tao-editor-refs', pos: refsPos },
         ];
         onUpdated(() => {
             const box = root.value;
@@ -427,13 +567,15 @@ export const TaoEditor = defineComponent({
             if (!target?.closest?.('.tao-editor-size, .tao-editor-size-button')) sizeOpen.value = false;
             if (!target?.closest?.('.tao-editor-style, .tao-editor-style-button')) styleOpen.value = false;
             if (!target?.closest?.('.tao-editor-table, .tao-editor-table-button, .tao-editor-cell-button')) tableOpen.value = false;
+            if (!target?.closest?.('.tao-editor-refs, .tao-editor-ref-button')) refsOpen.value = false;
         };
-        watch(() => emojiOpen.value || colorsOpen.value || alignOpen.value || sizeOpen.value || styleOpen.value || tableOpen.value, (open) => {
+        watch(() => emojiOpen.value || colorsOpen.value || alignOpen.value || sizeOpen.value || styleOpen.value || tableOpen.value || refsOpen.value, (open) => {
             if (open) document.addEventListener('pointerdown', closeOnOutside, true);
             else document.removeEventListener('pointerdown', closeOnOutside, true);
         });
         onBeforeUnmount(() => {
             document.removeEventListener('pointerdown', closeOnOutside, true);
+            clearTimeout(tipTimer);
             editor.value?.destroy();
             editor.value = null;
         });
@@ -451,7 +593,7 @@ export const TaoEditor = defineComponent({
         );
         // These are fixed when the engine is built: rebuild, keeping the document.
         watch(
-            () => [props.profile, props.spaced, props.submit, !!props.mentions, props.placeholder, props.label, props.readonly, props.disabled],
+            () => [props.profile, props.spaced, props.submit, !!props.mentions, !!props.refs, props.placeholder, props.label, props.readonly, props.disabled],
             () => {
                 if (editor.value) build(editor.value.getDoc());
             },
@@ -469,7 +611,7 @@ export const TaoEditor = defineComponent({
             [() => trigger.value !== null && people.value.length > 0, chosen, editor],
             ([open, index, handle]) => {
                 const dom = handle?.view.dom;
-                if (!dom || !props.mentions) return;
+                if (!dom || !(props.mentions || atRefs())) return;
                 dom.setAttribute('aria-haspopup', 'listbox');
                 dom.setAttribute('aria-autocomplete', 'list');
                 if (open) {
@@ -510,6 +652,7 @@ export const TaoEditor = defineComponent({
             const toolSize: TaoSize | undefined = props.size;
             // A click must not take the focus (and with it the selection) from the editor.
             const keepFocus = (event: MouseEvent): void => event.preventDefault();
+            const hasSelection = handle ? !handle.view.state.selection.empty : false;
 
             // One kind of tool button: an icon, a name, maybe a key and a pressed state, and what it does.
             const tool = (label: string, icon: string, run: () => void, opts: { shortcut?: string; pressed?: boolean; off?: boolean; class?: string } = {}): VNode => {
@@ -539,6 +682,15 @@ export const TaoEditor = defineComponent({
             };
 
             const nodes = profile.nodes as readonly string[];
+            const itemBody = (item: RefItem): (VNode | null)[] => [
+                item.avatar
+                    ? h(TaoAvatar, { src: item.avatar, name: item.label, size: 'small', class: 'tao-editor-suggest-pic' })
+                    : item.icon
+                      ? h(TaoIcon, { name: item.icon, class: 'tao-editor-suggest-pic' })
+                      : null,
+                h('span', { class: 'tao-editor-suggest-label' }, item.label),
+                item.hint ? h('span', { class: 'tao-editor-suggest-hint' }, item.hint) : null,
+            ];
             // The order of Gmail's bar: undo and redo, the marks, the blocks, clear formatting.
             const history = !features.includes('history') ? [] : [
                 tool(text.undo, 'tao-undo', () => handle?.undo(), { off: !(handle?.canUndo() ?? false) }),
@@ -567,6 +719,17 @@ export const TaoEditor = defineComponent({
                               linkOpen.value = !linkOpen.value;
                               linkError.value = false;
                           }, { pressed: linkOpen.value || (handle?.isMarkActive('link') ?? false) }),
+                      ]
+                    : []),
+                ...(marks.includes('ref') && props.refs
+                    ? [
+                          tool(text.ref, 'te-ref', openRefs, {
+                              shortcut: key('L', true),
+                              pressed: refsOpen.value || (handle?.refAt() ?? null) !== null,
+                              // nothing to link: a caret outside a ref
+                              off: !hasSelection && (handle?.refAt() ?? null) === null,
+                              class: 'tao-editor-ref-button',
+                          }),
                       ]
                     : []),
                 ...(marks.includes('color') || marks.includes('background')
@@ -741,8 +904,7 @@ export const TaoEditor = defineComponent({
                     ),
                 );
             }
-            const hasSelection = handle ? !handle.view.state.selection.empty : false;
-            const showFloating = props.floating && props.toolbar && !locked && ((hasSelection && focused.value) || linkOpen.value || colorsOpen.value || alignOpen.value || sizeOpen.value || styleOpen.value || tableOpen.value);
+            const showFloating = props.floating && props.toolbar && !locked && ((hasSelection && focused.value) || linkOpen.value || colorsOpen.value || alignOpen.value || sizeOpen.value || styleOpen.value || tableOpen.value || refsOpen.value);
             const children: VNode[] = [];
             if (props.floating) {
                 if (showFloating) {
@@ -882,6 +1044,132 @@ export const TaoEditor = defineComponent({
                     ),
                 );
             }
+            if (props.toolbar && refsOpen.value && marks.includes('ref') && props.refs) {
+                const current = handle?.refAt() ?? null;
+                const info = current ? (props.refInfo?.(current.id) ?? null) : null;
+                const refKeys = (event: KeyboardEvent): void => {
+                    const list = refItems.value;
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        closeRefs();
+                    } else if (event.key === 'ArrowDown' && list.length > 0) {
+                        event.preventDefault();
+                        refChosen.value = (refChosen.value + 1) % list.length;
+                    } else if (event.key === 'ArrowUp' && list.length > 0) {
+                        event.preventDefault();
+                        refChosen.value = (refChosen.value + list.length - 1) % list.length;
+                    } else if (event.key === 'Enter') {
+                        event.preventDefault();
+                        if (list.length > 0) pickRef(list[refChosen.value]!);
+                    }
+                };
+                overlays.push(
+                    h(
+                        'div',
+                        {
+                            key: 'refs',
+                            class: 'tao-editor-menu tao-editor-refs',
+                            'data-tao-keep-open': '',
+                            role: 'group',
+                            'aria-label': text.ref,
+                            style: placed(refsPos.value),
+                            onKeydown: refKeys,
+                        },
+                        [
+                            current
+                                ? h('div', { key: 'current', class: 'tao-editor-refs-current' }, [
+                                      h(
+                                          'span',
+                                          { class: ['tao-editor-refs-name', { 'tao-editor-refs-name--missing': !!props.refInfo && (!info || info.missing) }] },
+                                          props.refInfo ? (info && !info.missing ? info.label : text.refMissing) : current.id,
+                                      ),
+                                      listensOpen()
+                                          ? h(TaoButton, { variant: 'text', tone: 'neutral', size: toolSize, onMousedown: keepFocus, onClick: () => emit('ref-open', current.id) }, () => text.refOpen)
+                                          : null,
+                                      h(
+                                          TaoButton,
+                                          {
+                                              variant: 'text',
+                                              tone: 'neutral',
+                                              size: toolSize,
+                                              onMousedown: keepFocus,
+                                              onClick: () => {
+                                                  handle?.setRef(null);
+                                                  closeRefs();
+                                              },
+                                          },
+                                          () => text.refRemove,
+                                      ),
+                                  ])
+                                : null,
+                            h('div', { key: 'search', ref: refsInput }, [
+                                h(TaoInput, {
+                                    modelValue: refQuery.value,
+                                    'onUpdate:modelValue': (value: string | number) => {
+                                        refQuery.value = String(value);
+                                        findRefs(refQuery.value);
+                                    },
+                                    placeholder: text.refSearch,
+                                    size: toolSize,
+                                    'aria-label': text.refSearch,
+                                    role: 'combobox',
+                                    'aria-expanded': String(refItems.value.length > 0),
+                                    'aria-controls': refsListId,
+                                    'aria-activedescendant': refItems.value.length > 0 ? `${refsListId}-${refChosen.value}` : undefined,
+                                }),
+                            ]),
+                            refItems.value.length > 0
+                                ? h(
+                                      'div',
+                                      { key: 'list', id: refsListId, role: 'listbox', 'aria-label': text.refList, class: 'tao-editor-refs-list', onMousedown: keepFocus },
+                                      refItems.value.map((item, i) =>
+                                          h(
+                                              'div',
+                                              {
+                                                  key: item.id,
+                                                  id: `${refsListId}-${i}`,
+                                                  role: 'option',
+                                                  'aria-selected': String(i === refChosen.value),
+                                                  class: ['tao-editor-suggest-item', { 'tao-editor-suggest-item--active': i === refChosen.value }],
+                                                  onMouseenter: () => (refChosen.value = i),
+                                                  onClick: () => pickRef(item),
+                                              },
+                                              itemBody(item),
+                                          ),
+                                      ),
+                                  )
+                                : refSearched.value
+                                  ? h('div', { key: 'empty', class: 'tao-editor-refs-empty', 'aria-live': 'polite' }, text.refNothing)
+                                  : null,
+                        ],
+                    ),
+                );
+            }
+            if (refTip.value && (props.refInfo || listensOpen())) {
+                const tip = refTip.value;
+                const info = props.refInfo?.(tip.id) ?? null;
+                const missing = !!props.refInfo && (!info || !!info.missing);
+                overlays.push(
+                    h(
+                        'div',
+                        {
+                            key: 'ref-tip',
+                            class: ['tao-editor-ref-tip', { 'tao-editor-ref-tip--missing': missing }],
+                            style: { left: `${tip.left}px`, top: `${tip.top}px` },
+                            onMouseenter: () => clearTimeout(tipTimer),
+                            onMouseleave: hideTip,
+                            onMousedown: keepFocus,
+                        },
+                        [
+                            props.refInfo ? h('span', { class: 'tao-editor-ref-tip-name' }, missing ? text.refMissing : info!.label) : null,
+                            info && !missing && info.hint ? h('span', { class: 'tao-editor-ref-tip-hint' }, info.hint) : null,
+                            listensOpen() && !missing
+                                ? h(TaoButton, { variant: 'text', size: 'small', onClick: () => emit('ref-open', tip.id) }, () => text.refOpen)
+                                : null,
+                        ],
+                    ),
+                );
+            }
             if (tableOpen.value && nodes.includes('table') && (props.toolbar || tableFrom.value === 'cell') && (tableFrom.value === 'toolbar' || (handle?.inTable() ?? false))) {
                 const finish = (): void => {
                     tableOpen.value = false;
@@ -1004,7 +1292,7 @@ export const TaoEditor = defineComponent({
                             id: listId,
                             class: 'tao-editor-suggest',
                             role: 'listbox',
-                            'aria-label': text.mentionList,
+                            'aria-label': atRefs() ? text.refList : text.mentionList,
                             style: { left: `${left}px`, top: `${suggestAt.value.y + 4}px` },
                             onMousedown: keepFocus,
                         },
@@ -1020,7 +1308,7 @@ export const TaoEditor = defineComponent({
                                     onMouseenter: () => (chosen.value = i),
                                     onClick: () => choose(item),
                                 },
-                                [h('span', { class: 'tao-editor-suggest-label' }, item.label), item.hint ? h('span', { class: 'tao-editor-suggest-hint' }, item.hint) : null],
+                                itemBody(item),
                             ),
                         ),
                     ),
@@ -1093,6 +1381,7 @@ export const TaoEditor = defineComponent({
                         'tao-editor-root',
                         {
                             'tao-editor-root--disabled': props.disabled,
+                            'tao-refs-hidden': !props.showRefs,
                             'tao-editor-root--fill': props.fill,
                             'tao-editor-root--sticky': props.sticky && !props.floating && !props.fill,
                         },

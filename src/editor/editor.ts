@@ -8,6 +8,7 @@ import { docToNode, nodeToDoc } from './convert';
 import type { MentionHooks, MentionTrigger } from './mentions';
 import { alignAt, blockStyleAt, clearFormatting, setBlockStyle, indent, isBlockActive, outdent, setAlign, toggleList, toggleQuote, type Align, type BlockStyle } from './blocks';
 import { createPlugins, type SubmitMode } from './plugins';
+import { insertRef, refAt, setRef, type RefSpan } from './refs';
 import { toggleCodeBlock } from './code';
 import { createSchema } from './schema';
 import { insertTable, inTable, tableCommand, type TableCommand } from './tables';
@@ -68,7 +69,7 @@ export interface EditorHandle {
     canOutdent(): boolean;
     /** Is the caret in a list or a quote (`bulletList`, `orderedList`, `blockquote`)? */
     isBlockActive(name: string): boolean;
-    /** Removes every mark from the selection except the link. */
+    /** Removes every mark from the selection except the link and the ref. */
     clearFormatting(): boolean;
     /** Sets the colour of the selection (or of what is typed next); `null` takes it off. False for a bad colour. */
     setColor(kind: 'color' | 'background', value: string | null): boolean;
@@ -92,6 +93,16 @@ export interface EditorHandle {
     canTableCommand(name: TableCommand): boolean;
     /** Sets a link on the selection; `null` removes it. Unsafe URLs are refused (returns false). */
     setLink(href: string | null): boolean;
+    /**
+     * Sets a ref with this id on the selection (a caret in a ref: on that whole ref), `null` takes it off. The text stays as it is.
+     * False for a bad id, a caret outside a ref, or a profile without `ref`.
+     * Ставит метку ref с этим id на выделение (каретка в метке: на всю метку), `null` снимает. Текст не меняется.
+     */
+    setRef(id: string | null): boolean;
+    /** The ref at the selection (the one the caret is in or touches), or null. / Метка у выделения или null. */
+    refAt(): RefSpan | null;
+    /** Replaces the `@query` of a trigger with the name as text with a ref, and a space. False when the id or name is not valid. */
+    insertRef(trigger: MentionTrigger, item: { id: string; label: string }): boolean;
     undo(): boolean;
     redo(): boolean;
     canUndo(): boolean;
@@ -190,6 +201,9 @@ export function createEditor(parent: HTMLElement, options: EditorOptions = {}): 
             view.dispatch(view.state.tr.addMark(from, to, type.create({ href: safe })));
             return true;
         },
+        setRef: (id) => setRef(id)(view.state, view.dispatch, view),
+        refAt: () => refAt(view.state),
+        insertRef: (trigger, item) => insertRef(trigger, item)(view.state, view.dispatch, view),
         insertMention(trigger, item) {
             const type = schema.nodes.mention;
             const clean = normalizeDoc({ v: 1, content: [{ type: 'paragraph', content: [{ type: 'mention', attrs: item }] }] }, profile).doc;

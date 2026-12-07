@@ -39,6 +39,9 @@
     --te-mention-text: var(--tao-color-accent-text);
     --te-active-bg: var(--tao-color-surface-hover);
 
+    /* the dotted line under a ref: quiet, the muted text colour */
+    --te-ref-line: var(--tao-color-text-muted);
+
     /* the floating panel */
     --te-panel-bg: var(--tao-color-surface-raised);
     --te-panel-radius: var(--tao-radius-panel);

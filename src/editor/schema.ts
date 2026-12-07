@@ -128,6 +128,22 @@ const MARK_DOM: Readonly<Record<string, MarkSpec>> = {
         ],
         toDOM: (mark) => ['a', { href: mark.attrs.href, rel: 'noopener noreferrer nofollow ugc', target: '_blank' }, 0],
     },
+    // Text that names something of the app. Not inclusive, like a link: typing at its end does not stretch it. Pasted markup only
+    // counts with an id that passes the core's check; the app must still verify that the thing exists.
+    ref: {
+        attrs: { id: {} },
+        inclusive: false,
+        parseDOM: [
+            {
+                tag: 'span[data-ref]',
+                getAttrs: (dom) => {
+                    const id = MARKS.ref.attrs!.id.check(dom.getAttribute('data-ref'));
+                    return typeof id === 'string' ? { id } : false;
+                },
+            },
+        ],
+        toDOM: (mark) => ['span', { class: 'tao-ref', 'data-ref': mark.attrs.id }, 0],
+    },
     bold: {
         parseDOM: [
             { tag: 'strong' },

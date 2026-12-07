@@ -67,6 +67,16 @@ export interface TaoEditorLabels {
     tableColumnDelete: string;
     tableHeaderRow: string;
     tableDelete: string;
+    /** «Link» (0.7.0): the button and its popup. / «Связать»: кнопка и её окно. */
+    ref: string;
+    /** The list of what a ref can point at (also the `@` list when it puts in refs). */
+    refList: string;
+    refSearch: string;
+    refNothing: string;
+    refRemove: string;
+    refOpen: string;
+    /** What a ref points at is gone. / Цели метки больше нет. */
+    refMissing: string;
 }
 
 /** English: the language for every code but Russian. / Английский: язык для всех кодов, кроме русского. */
@@ -128,6 +138,13 @@ export const labelsEn: Readonly<TaoEditorLabels> = Object.freeze({
     tableColumnDelete: 'Delete column',
     tableHeaderRow: 'Header row',
     tableDelete: 'Delete table',
+    ref: 'Link to…',
+    refList: 'Links',
+    refSearch: 'Find…',
+    refNothing: 'Nothing found',
+    refRemove: 'Unlink',
+    refOpen: 'Open',
+    refMissing: 'Not found',
 });
 
 /** Russian: for `ru` and `ru-*`. / Русский: для `ru` и `ru-*`. */
@@ -189,6 +206,13 @@ export const labelsRu: Readonly<TaoEditorLabels> = Object.freeze({
     tableColumnDelete: 'Удалить столбец',
     tableHeaderRow: 'Строка заголовка',
     tableDelete: 'Удалить таблицу',
+    ref: 'Связать',
+    refList: 'Связи',
+    refSearch: 'Найти…',
+    refNothing: 'Ничего не найдено',
+    refRemove: 'Убрать связь',
+    refOpen: 'Открыть',
+    refMissing: 'Не найдено',
 });
 
 /**

@@ -1,0 +1,294 @@
+// @vitest-environment jsdom
+import { TextSelection } from 'prosemirror-state';
+import { createApp, h, nextTick, ref, type App } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { toPlainText, type Doc } from '../../src/core';
+import type { EditorHandle } from '../../src/editor';
+import { TaoEditorView } from '../../src/vue';
+import { TaoEditor, type RefInfo, type RefItem } from '../../src/vue/taoui';
+import { press, type } from '../editor/helpers';
+
+// 0.7.0: refs in TaoEditor: «Link» for the selection, `@` that puts in a name with a ref, the tooltip, `ref-open`.
+// 0.7.0: метки в TaoEditor: «Связать» у выделения, `@` вставляет имя с меткой, подсказка, `ref-open`.
+
+const apps: App[] = [];
+afterEach(() => {
+    while (apps.length) apps.pop()!.unmount();
+    document.body.replaceChildren();
+});
+
+const flush = async (): Promise<void> => {
+    for (let i = 0; i < 4; i++) {
+        await Promise.resolve();
+        await nextTick();
+    }
+};
+
+const BOOK: RefItem[] = [
+    { id: 'k1', label: 'Kaidena', hint: 'character', icon: 'tao-globe' },
+    { id: 'p1', label: 'Old Harbour', hint: 'place' },
+    { id: 'k2', label: 'Kaiden', hint: 'character' },
+];
+const search = (q: string): RefItem[] => BOOK.filter((b) => b.label.toLowerCase().includes(q.toLowerCase()));
+const info = (id: string): RefInfo | undefined => {
+    const found = BOOK.find((b) => b.id === id);
+    return found ? { label: found.label, hint: found.hint } : undefined;
+};
+
+function mount(props: Record<string, unknown> = {}, doc: Doc | null = null) {
+    const model = ref<Doc | null>(doc);
+    const opened: string[] = [];
+    const comp = ref<{ engine: () => EditorHandle } | null>(null);
+    const host = document.createElement('div');
+    document.body.append(host);
+    const app = createApp({
+        render: () =>
+            h(TaoEditor, {
+                ref: comp,
+                modelValue: model.value,
+                'onUpdate:modelValue': (d: Doc) => (model.value = d),
+                profile: 'article',
+                ...props,
+            }),
+    });
+    app.mount(host);
+    apps.push(app);
+    return { host, model, opened, engine: () => comp.value!.engine() };
+}
+
+const para = (...content: unknown[]): Doc => ({ v: 1, content: [{ type: 'paragraph', content }] as Doc['content'] });
+const kaiden: Doc = para({ type: 'text', text: 'Meet ' }, { type: 'text', text: 'Kaiden', marks: [{ type: 'ref', attrs: { id: 'k2' } }] }, { type: 'text', text: '.' });
+const linkButton = (host: HTMLElement): HTMLButtonElement | undefined =>
+    [...host.querySelectorAll<HTMLButtonElement>('.tao-editor-toolbar button')].find((b) => b.getAttribute('aria-label') === 'Link to…');
+const select = (e: EditorHandle, from: number, to = from): void => e.view.dispatch(e.view.state.tr.setSelection(TextSelection.create(e.view.state.doc, from, to)));
+const popup = (host: HTMLElement): HTMLElement | null => host.querySelector('.tao-editor-refs');
+const listed = (host: HTMLElement): string[] => [...host.querySelectorAll('.tao-editor-refs [role="option"] .tao-editor-suggest-label')].map((e) => e.textContent!);
+const refsOf = (doc: Doc | null): (string | undefined)[] => (doc?.content[0].content ?? []).map((n) => n.marks?.find((m) => m.type === 'ref')?.attrs?.id as string | undefined);
+
+describe('«Link» in the toolbar', () => {
+    it('is there only with the refs prop and a profile that has refs', async () => {
+        const none = mount();
+        const comment = mount({ profile: 'comment', refs: search });
+        const article = mount({ refs: search });
+        await nextTick();
+        expect(linkButton(none.host)).toBeUndefined();
+        expect(linkButton(comment.host)).toBeUndefined();
+        expect(linkButton(article.host)).toBeDefined();
+        expect(linkButton(article.host)!.getAttribute('aria-keyshortcuts')).toBe('Ctrl+Shift+L');
+    });
+
+    it('is off with a caret outside a ref: there is nothing to link', async () => {
+        const m = mount({ refs: search }, para({ type: 'text', text: 'Meet the old man.' }));
+        await nextTick();
+        expect(linkButton(m.host)!.disabled).toBe(true);
+        select(m.engine(), 6, 17);
+        await nextTick();
+        expect(linkButton(m.host)!.disabled).toBe(false);
+    });
+
+    it('searches for the selected words; Enter puts the ref on them, the text stays, v-model has it', async () => {
+        const m = mount({ refs: vi.fn(search) }, para({ type: 'text', text: 'Meet kaid now' }));
+        await nextTick();
+        select(m.engine(), 6, 10);
+        await nextTick();
+        linkButton(m.host)!.click();
+        await flush();
+        const input = popup(m.host)!.querySelector('input')!;
+        expect(input.value).toBe('kaid');
+        expect(listed(m.host)).toEqual(['Kaidena', 'Kaiden']);
+        expect(document.activeElement).toBe(input);
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        await flush();
+        expect(popup(m.host)).toBeNull();
+        expect(toPlainText(m.model.value!)).toBe('Meet kaid now');
+        expect(refsOf(m.model.value)).toEqual([undefined, 'k2', undefined]);
+    });
+
+    it('typing in the search asks again; a click on an item chooses it; nothing found is said', async () => {
+        const m = mount({ refs: search }, para({ type: 'text', text: 'the harbour' }));
+        await nextTick();
+        select(m.engine(), 5, 12);
+        await nextTick();
+        linkButton(m.host)!.click();
+        await flush();
+        expect(listed(m.host)).toEqual(['Old Harbour']);
+        const input = popup(m.host)!.querySelector('input')!;
+        input.value = 'zzz';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
+        expect(listed(m.host)).toEqual([]);
+        expect(popup(m.host)!.querySelector('.tao-editor-refs-empty')!.textContent).toBe('Nothing found');
+        input.value = 'old';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
+        popup(m.host)!.querySelector<HTMLElement>('[role="option"]')!.click();
+        await flush();
+        expect(refsOf(m.model.value)).toEqual([undefined, 'p1']);
+    });
+
+    it('Ctrl/Cmd+Shift+L opens it from the text, by the place of the key; Escape closes it', async () => {
+        const m = mount({ refs: search }, para({ type: 'text', text: 'Kaiden' }));
+        await nextTick();
+        select(m.engine(), 1, 7);
+        m.engine().view.dom.dispatchEvent(new KeyboardEvent('keydown', { key: 'Д', code: 'KeyL', ctrlKey: true, metaKey: true, shiftKey: true, bubbles: true, cancelable: true }));
+        await flush();
+        expect(popup(m.host)).not.toBeNull();
+        popup(m.host)!.querySelector('input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        await flush();
+        expect(popup(m.host)).toBeNull();
+    });
+
+    it('with the caret in a ref: its name now, Unlink takes the whole ref off', async () => {
+        const m = mount({ refs: search, refInfo: info }, kaiden);
+        await nextTick();
+        select(m.engine(), 8);
+        await nextTick();
+        expect(linkButton(m.host)!.getAttribute('aria-pressed')).toBe('true');
+        linkButton(m.host)!.click();
+        await flush();
+        expect(popup(m.host)!.querySelector('.tao-editor-refs-name')!.textContent).toBe('Kaiden');
+        const unlink = [...popup(m.host)!.querySelectorAll('button')].find((b) => b.textContent === 'Unlink')!;
+        unlink.click();
+        await flush();
+        expect(refsOf(m.model.value)).toEqual([undefined]);
+        expect(toPlainText(m.model.value!)).toBe('Meet Kaiden.');
+    });
+
+    it('a ref to something gone says so', async () => {
+        const m = mount({ refs: search, refInfo: () => ({ label: 'Kaiden', missing: true }) }, kaiden);
+        await nextTick();
+        select(m.engine(), 8);
+        await nextTick();
+        linkButton(m.host)!.click();
+        await flush();
+        const name = popup(m.host)!.querySelector('.tao-editor-refs-name')!;
+        expect(name.textContent).toBe('Not found');
+        expect(name.classList.contains('tao-editor-refs-name--missing')).toBe(true);
+    });
+});
+
+describe('@ with refs', () => {
+    it('without mentions, @ lists what refs point at and puts in the name as text with a ref', async () => {
+        const m = mount({ refs: search });
+        await nextTick();
+        type(m.engine(), 'Meet @kai');
+        await flush();
+        const list = m.host.querySelector('.tao-editor-suggest')!;
+        expect(list.getAttribute('aria-label')).toBe('Links');
+        expect([...list.querySelectorAll('.tao-editor-suggest-label')].map((e) => e.textContent)).toEqual(['Kaidena', 'Kaiden']);
+        expect(list.querySelector('.tao-editor-suggest-pic')).not.toBeNull(); // the icon of the first
+        press(m.engine(), 'Enter');
+        await flush();
+        expect(m.model.value!.content[0].content).toEqual([
+            { type: 'text', text: 'Meet ' },
+            { type: 'text', text: 'Kaidena', marks: [{ type: 'ref', attrs: { id: 'k1' } }] },
+            { type: 'text', text: ' ' },
+        ]);
+    });
+
+    it('with mentions as well, @ is for people', async () => {
+        const m = mount({ refs: search, mentions: () => [{ id: 'u1', label: 'Ann' }] });
+        await nextTick();
+        type(m.engine(), '@a');
+        await flush();
+        press(m.engine(), 'Enter');
+        await flush();
+        expect(m.model.value!.content[0].content![0]).toEqual({ type: 'mention', attrs: { id: 'u1', label: 'Ann' } });
+    });
+});
+
+describe('opening a ref, and the tooltip', () => {
+    const mountOpen = (props: Record<string, unknown> = {}) => {
+        const opened: string[] = [];
+        const m = mount({ refInfo: info, 'onRef-open': (id: string) => opened.push(id), ...props }, kaiden);
+        return { ...m, opened };
+    };
+    const span = (host: HTMLElement): HTMLElement => host.querySelector<HTMLElement>('.tao-editor .tao-ref')!;
+
+    it('a click puts the caret; Ctrl/Cmd+click opens', async () => {
+        const m = mountOpen();
+        await nextTick();
+        span(m.host).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        expect(m.opened).toEqual([]);
+        span(m.host).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true }));
+        span(m.host).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true }));
+        expect(m.opened).toEqual(['k2', 'k2']);
+    });
+
+    it('the pointer over a ref shows what it is and «Open»; leaving hides it', async () => {
+        vi.useFakeTimers();
+        try {
+            const m = mountOpen();
+            await nextTick();
+            span(m.host).dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+            await nextTick();
+            const tip = m.host.querySelector('.tao-editor-ref-tip')!;
+            expect(tip.querySelector('.tao-editor-ref-tip-name')!.textContent).toBe('Kaiden');
+            expect(tip.querySelector('.tao-editor-ref-tip-hint')!.textContent).toBe('character');
+            [...tip.querySelectorAll('button')].find((b) => b.textContent === 'Open')!.click();
+            expect(m.opened).toEqual(['k2']);
+            span(m.host).dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+            vi.advanceTimersByTime(300);
+            await nextTick();
+            expect(m.host.querySelector('.tao-editor-ref-tip')).toBeNull();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('a ref to something gone: «Not found» and no «Open»', async () => {
+        const m = mountOpen({ refInfo: () => undefined });
+        await nextTick();
+        span(m.host).dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        await nextTick();
+        const tip = m.host.querySelector('.tao-editor-ref-tip')!;
+        expect(tip.classList.contains('tao-editor-ref-tip--missing')).toBe(true);
+        expect(tip.textContent).toBe('Not found');
+    });
+
+    it('no tooltip when the app neither describes refs nor opens them', async () => {
+        const m = mount({}, kaiden);
+        await nextTick();
+        span(m.host).dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        await nextTick();
+        expect(m.host.querySelector('.tao-editor-ref-tip')).toBeNull();
+    });
+
+    it('showRefs false hides the dotted line (a class on the root)', async () => {
+        const shown = mount({}, kaiden);
+        const hidden = mount({ showRefs: false }, kaiden);
+        await nextTick();
+        expect(shown.host.querySelector('.tao-editor-root')!.classList.contains('tao-refs-hidden')).toBe(false);
+        expect(hidden.host.querySelector('.tao-editor-root')!.classList.contains('tao-refs-hidden')).toBe(true);
+    });
+});
+
+describe('TaoEditorView and refs', () => {
+    const view = (props: Record<string, unknown>): HTMLElement => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        const app = createApp({ render: () => h(TaoEditorView, { doc: kaiden, ...props }) });
+        app.mount(host);
+        apps.push(app);
+        return host.querySelector<HTMLElement>('.tao-ref')!;
+    };
+
+    it('a ref is plain text with its id unless the app listens', () => {
+        const el = view({});
+        expect(el.textContent).toBe('Kaiden');
+        expect(el.getAttribute('data-ref')).toBe('k2');
+        expect(el.hasAttribute('role')).toBe(false);
+    });
+
+    it('with a listener it is a button: click, Enter and Space give its id', () => {
+        const heard: string[] = [];
+        const el = view({ 'onRef-open': (id: string) => heard.push(id) });
+        expect(el.getAttribute('role')).toBe('button');
+        expect(el.getAttribute('tabindex')).toBe('0');
+        el.click();
+        el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        el.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+        expect(heard).toEqual(['k2', 'k2', 'k2']);
+    });
+});

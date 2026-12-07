@@ -114,7 +114,7 @@ export function createPlugins(schema: Schema, options: PluginOptions): Plugin[] 
 
     return [
         // before the send keys: Enter chooses from the list while it is open
-        ...(options.mentions && schema.nodes.mention ? [mentionPlugin(options.mentions)] : []),
+        ...(options.mentions && (options.mentions.as === 'ref' ? schema.marks.ref : schema.nodes.mention) ? [mentionPlugin(options.mentions)] : []),
         sendKeys(options.submit, options.send),
         // a caret between blocks that have no text to hold it (before a table or a code block at the start, after one at the end)
         ...(hasTables || schema.nodes.codeBlock ? [typeAtGap(), gapCursor()] : []),

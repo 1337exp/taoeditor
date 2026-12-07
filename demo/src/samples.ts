@@ -9,6 +9,7 @@ const color = (value: string): DocMark => ({ type: 'color', attrs: { value } });
 const background = (value: string): DocMark => ({ type: 'background', attrs: { value } });
 const size = (value: string): DocMark => ({ type: 'size', attrs: { value } });
 const mention = (id: string, label: string): DocNode => ({ type: 'mention', attrs: { id, label } });
+const refTo = (id: string): DocMark => ({ type: 'ref', attrs: { id } });
 const doc = (...content: DocNode[]): Doc => ({ v: 1, content });
 
 /** Two comments to start the list with. */
@@ -40,6 +41,8 @@ export const SAMPLE_ARTICLE: Doc = doc(
     { type: 'paragraph', attrs: { indent: 2 }, content: [t('Indented two levels, like the toolbar buttons do it.')] },
     { type: 'codeBlock', attrs: { lang: 'ts' }, content: [t('const doc = editor.getDoc(); // our own tree, not HTML')] },
     p(t('Inline '), t('code', code), t(' and a mention of '), mention('u1', 'Ann Lee'), t('.')),
+    { type: 'heading', attrs: { level: 2 }, content: [t('Links to the book')] },
+    p(t('Any words can point at what the app knows, and stay as written: '), t('the old keeper', refTo('c2')), t(' climbed '), t('the tower', refTo('p1')), t(' while '), t('his daughter', refTo('c1')), t(' watched from '), t('Saltmarsh', refTo('p2')), t('. Hover one, Ctrl+click to open it; '), t('this one', refTo('x1')), t(' points at something deleted.')),
 );
 
 /** What a pasted page looks like, to try what the profile keeps. */

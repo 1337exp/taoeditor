@@ -6,6 +6,7 @@ import { TaoEditorView } from '@1337exp/taoeditor/vue';
 import { TaoEditor } from '@1337exp/taoeditor/vue/taoui';
 import { computed, reactive, ref, watch } from 'vue';
 import { t } from '../i18n';
+import { bookInfo, searchBook } from '../book';
 import { searchPeople } from '../people';
 import { PASTE_SAMPLES } from '../samples';
 
@@ -122,6 +123,8 @@ function setSpacing(value: string | number | boolean | undefined): void {
                         :floating="options.floating"
                         :emoji="options.emoji"
                         :mentions="options.mentions ? searchPeople : undefined"
+                        :refs="searchBook"
+                        :ref-info="bookInfo"
                         :readonly="options.readonly"
                         :disabled="options.disabled"
                         :spaced="spaced"

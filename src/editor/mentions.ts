@@ -26,6 +26,13 @@ export interface MentionHooks {
      * Стрелки, Enter, Tab при активном триггере. true, если клавиша использована, false — пусть обработает редактор.
      */
     onKey(event: KeyboardEvent): boolean;
+    /**
+     * What the host puts in when a name is chosen: a `mention` node (the default, `insertMention`), or the name as plain text
+     * with a `ref` mark (`insertRef`, 0.7.0). It decides where `@` can open a list.
+     * Что хост вставляет по выбору: узел `mention` (по умолчанию) или имя простым текстом с меткой `ref`. От этого зависит,
+     * где `@` открывает список.
+     */
+    as?: 'mention' | 'ref';
 }
 
 /** `@` at the start of a block or after a space or a bracket: an e-mail (`a@b`) is not a trigger. */
@@ -34,12 +41,18 @@ const OBJECT = String.fromCharCode(0xfffc);
 
 const key = new PluginKey<number | null>('taoeditor-mention');
 
-function find(state: EditorState): MentionTrigger | null {
+function find(state: EditorState, as: 'mention' | 'ref'): MentionTrigger | null {
     const { selection, schema } = state;
-    const mention = schema.nodes.mention;
-    if (!mention || !selection.empty) return null;
+    if (!selection.empty) return null;
     const $head = selection.$head;
-    if (!$head.parent.isTextblock || !$head.parent.canReplaceWith($head.index(), $head.index(), mention)) return null;
+    if (!$head.parent.isTextblock) return null;
+    if (as === 'ref') {
+        const ref = schema.marks.ref;
+        if (!ref || !$head.parent.type.allowsMarkType(ref)) return null;
+    } else {
+        const mention = schema.nodes.mention;
+        if (!mention || !$head.parent.canReplaceWith($head.index(), $head.index(), mention)) return null;
+    }
     if ($head.marks().some((m) => m.type.name === 'code')) return null;
     const before = $head.parent.textBetween(0, $head.parentOffset, undefined, OBJECT);
     const match = TRIGGER.exec(before);
@@ -49,6 +62,7 @@ function find(state: EditorState): MentionTrigger | null {
 }
 
 export function mentionPlugin(hooks: MentionHooks): Plugin {
+    const as = hooks.as ?? 'mention';
     let active: string | null = null; // what the host was last told, to tell it only changes
 
     return new Plugin<number | null>({
@@ -59,7 +73,7 @@ export function mentionPlugin(hooks: MentionHooks): Plugin {
             apply(tr, dismissed, _old, next) {
                 const meta = tr.getMeta(key) as { dismiss: number } | undefined;
                 if (meta) return meta.dismiss;
-                const trigger = find(next);
+                const trigger = find(next, as);
                 return trigger && dismissed !== null && trigger.from === tr.mapping.map(dismissed) ? trigger.from : null;
             },
         },
@@ -67,7 +81,7 @@ export function mentionPlugin(hooks: MentionHooks): Plugin {
             return {
                 update(view) {
                     const dismissed = key.getState(view.state);
-                    let trigger = view.composing ? null : find(view.state);
+                    let trigger = view.composing ? null : find(view.state, as);
                     if (trigger && dismissed === trigger.from) trigger = null;
                     const id = trigger ? `${trigger.from}:${trigger.to}:${trigger.query}` : null;
                     if (id === active) return;
@@ -80,7 +94,7 @@ export function mentionPlugin(hooks: MentionHooks): Plugin {
             handleKeyDown(view, event) {
                 if (active === null || event.isComposing) return false;
                 if (event.key === 'Escape') {
-                    const trigger = find(view.state);
+                    const trigger = find(view.state, as);
                     if (!trigger) return false;
                     view.dispatch(view.state.tr.setMeta(key, { dismiss: trigger.from }));
                     return true;

@@ -302,7 +302,7 @@
  [
   "underline: a link does not win over it",
   "src/core/schema.ts",
-  "}, excludes: ['underline'] },",
+  "}, excludes: ['underline', 'ref'] },",
   "} },"
  ],
  [
@@ -320,7 +320,7 @@
  [
   "clear formatting: removes the link too",
   "src/editor/blocks.ts",
-  "if (type.name !== 'link') tr =",
+  "if (type.name !== 'link' && type.name !== 'ref') tr =",
   "if (true) tr ="
  ],
  [
@@ -712,5 +712,77 @@
   "src/editor/plugins.ts",
   "[typeAtGap(), gapCursor()]",
   "[gapCursor()]"
+ ],
+ [
+  "ref: any id passes",
+  "src/core/schema.ts",
+  "check: (value) => NODES.mention.attrs!.id.check(value) } }, excludes: ['link']",
+  "check: (value) => (typeof value === 'string' ? value : undefined) } }, excludes: ['link']"
+ ],
+ [
+  "ref: does not exclude the link",
+  "src/core/schema.ts",
+  "} }, excludes: ['link'] },",
+  "} } },"
+ ],
+ [
+  "ref: stretches when typed after",
+  "src/editor/schema.ts",
+  "attrs: { id: {} },\n        inclusive: false,",
+  "attrs: { id: {} },"
+ ],
+ [
+  "ref: a pasted bad id is kept",
+  "src/editor/schema.ts",
+  "return typeof id === 'string' ? { id } : false;",
+  "return { id: dom.getAttribute('data-ref') };"
+ ],
+ [
+  "ref: setRef takes a bad id",
+  "src/editor/refs.ts",
+  "if (id !== null && clean === null) return false;",
+  ""
+ ],
+ [
+  "ref: the spaces at the edges are linked",
+  "src/editor/refs.ts",
+  "while (a < b && blank(a)) a += 1;",
+  ""
+ ],
+ [
+  "ref: insertRef takes a bad name",
+  "src/editor/refs.ts",
+  "typeof label !== 'string'",
+  "false"
+ ],
+ [
+  "ref: a Markdown picture becomes a ref",
+  "src/core/markdownIn.ts",
+  "!opener.image && tail.href.startsWith('ref:')",
+  "tail.href.startsWith('ref:')"
+ ],
+ [
+  "ref: @ serves refs even with mentions",
+  "src/vue/taoui/TaoEditor.ts",
+  "const atRefs = (): boolean => !props.mentions && ",
+  "const atRefs = (): boolean => "
+ ],
+ [
+  "ref: a plain click opens",
+  "src/vue/taoui/TaoEditor.ts",
+  "if (!(event.ctrlKey || event.metaKey)) return;",
+  ""
+ ],
+ [
+  "ref: the tooltip of a gone thing offers Open",
+  "src/vue/taoui/TaoEditor.ts",
+  "listensOpen() && !missing",
+  "listensOpen()"
+ ],
+ [
+  "ref: a viewer ref is a button with no listener",
+  "src/vue/TaoEditorView.ts",
+  "if (refId !== undefined && props && ('onRefOpen' in props || 'onRef-open' in props)) {",
+  "if (refId !== undefined && props) {"
  ]
 ]

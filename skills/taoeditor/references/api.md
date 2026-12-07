@@ -20,16 +20,20 @@ The editable field with a TaoUI toolbar. `v-model` is the stored document.
 | `maxHeight` | `number \| string` | | The field grows to this height and scrolls inside (px or a CSS length). |
 | `minRows`, `maxRows` | `number` | | The same in lines of text (`lh` unit). `maxHeight` wins over `maxRows`. |
 | `mentions` | `(query) => MentionItem[] \| Promise<...>` | | People for `@`. Without it `@` is a character. `MentionItem = { id, label, hint? }`. |
+| `refs` | `(query) => RefItem[] \| Promise<...>` | | What a ref can point at (a profile with `ref`: `article`). Adds «Link to…» (Ctrl/Cmd+Shift+L) for the selection; `@` puts in the chosen name as text with a ref unless `mentions` is set. `RefItem = { id, label, hint?, icon?, avatar? }`. |
+| `refInfo` | `(id) => RefInfo \| null \| undefined` | | What a ref is now, for the tooltip and the «Link to…» popup: `{ label, hint?, missing? }`; `missing` or nothing says «Not found». |
+| `showRefs` | `boolean` | `true` | The dotted line under refs; `false` shows it only under the pointer (the class `tao-refs-hidden` on any ancestor does the same, also for the viewer). |
 | `emoji` | `boolean` | `false` | An emoji button in the corner (plain Unicode text). |
 | `emojiList` | `string[]` | built in | Your own emoji. |
 | `readonly`, `disabled` | `boolean` | `false` | |
 | `labels` | `Partial<TaoEditorLabels>` | by the TaoUI language | Your texts, on top of `labelsRu` (TaoUI in `ru`, `ru-*`) or `labelsEn` (the rest). Both sets are exported from `/vue/taoui`. |
 
-Events: `update:modelValue(doc)`, `change(doc)`, `send(doc)` (a non-empty document), `focus`, `blur`.
+Events: `update:modelValue(doc)`, `change(doc)`, `send(doc)` (a non-empty document), `focus`, `blur`, `ref-open(id)` (Ctrl/Cmd+click on a
+ref, or «Open» in its tooltip or popup; a plain click puts the caret).
 Exposed: `focus()`, `clear()`, `engine()` (the handle below, for tests and diagnostics).
 
 Keys (a profile without the feature has no key): Ctrl+B / I / U, Ctrl+Shift+X strikethrough, Ctrl+E code, Ctrl+Shift+P spoiler,
-Ctrl+. superscript, Ctrl+, subscript, Ctrl+Shift+7 / 8 / 9 numbered / bulleted / quote, Ctrl+Alt+0..3 normal text / headings,
+Ctrl+. superscript, Ctrl+, subscript, Ctrl+Shift+L «Link to…» (with `refs`), Ctrl+Shift+7 / 8 / 9 numbered / bulleted / quote, Ctrl+Alt+0..3 normal text / headings,
 Tab and Shift+Tab (lists, table cells; they fall through where the keyboard would be trapped), Ctrl+Shift+V paste without formatting,
 Ctrl+Z and Ctrl+Y.
 
@@ -45,7 +49,7 @@ Read-only view. No TaoUI, no editing engine. Add `class="tao-prose"` under TaoUI
 | `maxRows` | | Cut a long text to that many lines with a button for the rest; whole on a server. |
 | `moreLabel`, `lessLabel` | `Show more`, `Show less` | The texts of the button. |
 
-Event `mention(id)`: a mention was clicked. Mentions are plain text unless something listens. Spoilers open on click.
+Event `mention(id)`: a mention was clicked; `ref-open(id)`: a ref was clicked. Both are plain text unless something listens. Spoilers open on click.
 
 ## `@1337exp/taoeditor/core` (no DOM, runs on a server)
 
@@ -55,7 +59,7 @@ Event `mention(id)`: a mention was clicked. Mentions are plain text unless somet
 - `markdownToDoc(markdown, profile?, { softBreaks? })` imports CommonMark with GFM tables and strikethrough into a normalized document. `softBreaks` defaults to `'break'` and accepts `'space'`.
 - `docToMarkdown(input, { profile? })` normalizes the input and exports Markdown in the same dialect. Both functions default to the `article` profile. Markdown export drops formatting that the dialect cannot represent, such as colour and alignment.
 - `PROFILES`, `resolveProfile`, `withoutFeatures(base, { marks, nodes, features })`, `defineProfile({ name, nodes, marks, features?, spaced? })`.
-- Names: marks `link bold italic underline strike superscript subscript size color background spoiler code`; nodes `paragraph heading
+- Names: marks `link ref bold italic underline strike superscript subscript size color background spoiler code`; nodes `paragraph heading
   blockquote codeBlock bulletList orderedList listItem hardBreak mention table tableRow tableCell tableHeader` (taking `table` away takes its
   parts too); features `indent align history` (`history` = the Undo and Redo buttons).
 - `safeUrl`, `parseColor` (`#rgb`, `#rrggbb`, `rgb()` → `#rrggbb`), `MAX_DEPTH`, `TABLE_MAX_ROWS` (50), `TABLE_MAX_COLUMNS` (20).
@@ -64,10 +68,11 @@ Event `mention(id)`: a mention was clicked. Mentions are plain text unless somet
 
 For your own toolbar or your own framework. Options: `profile`, `doc`, `submit`, `mentions`, `placeholder`, `class`, `label`, `readOnly`,
 `onChange`, `onSend`, `onUpdate`. The handle: `getDoc`, `setDoc`, `clear`, `isEmpty`, `issues` (must stay empty), `toggleMark`,
-`isMarkActive`, `setLink`, `setColor`/`colorOf`, `setSize`/`sizeOf`, `setAlign`/`alignOf`, `setBlockStyle`/`blockStyleAt`, `toggleList`,
+`isMarkActive`, `setLink`, `setRef` (an id or `null`)/`refAt`, `insertRef`, `setColor`/`colorOf`, `setSize`/`sizeOf`, `setAlign`/`alignOf`, `setBlockStyle`/`blockStyleAt`, `toggleList`,
 `toggleQuote`, `toggleCodeBlock`, `indent`/`outdent`, `canIndent`/`canOutdent`, `isBlockActive`, `clearFormatting`, `insertMention`,
 `insertText`, `insertTable`, `inTable`, `tableCommand`/`canTableCommand`, `undo`/`redo`, `canUndo`/`canRedo`, `focus`, `destroy`.
-Commands return `false` when they do not apply.
+Commands return `false` when they do not apply. `mentions: { onTrigger, onKey, as: 'ref' }` makes `@` work where a ref can be (then
+`insertRef`, not `insertMention`).
 
 ## Limits (the model)
 
@@ -78,4 +83,4 @@ Colours are stored as `#rrggbb`. Black ink and white paper in pasted HTML are ig
 ## Styling variables (`--te-*`)
 
 Read with built-in fallbacks, so the editor looks right without TaoUI. The bridge `taoui.css` maps the themed ones (colours, fonts, radii,
-shadows) to TaoUI tokens. Sizes you set yourself: `--te-min-height`, `--te-max-height`, `--te-sticky-top`, `--te-block-gap`, `--te-z`.
+shadows) to TaoUI tokens. The dotted line of a ref: `--te-ref-line`. Sizes you set yourself: `--te-min-height`, `--te-max-height`, `--te-sticky-top`, `--te-block-gap`, `--te-z`.

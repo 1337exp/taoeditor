@@ -52,6 +52,18 @@ Enter sends, Shift+Enter breaks the line, an IME composition never sends. Add `e
 The container is a flex column (the editor grows in it) or any box with a height. Do not add `flex`, `height` or `min-height` rules
 to `.tao-editor-root` or `.tao-editor` yourself.
 
+## Words that point at the app's things (a book: characters, places)
+
+```vue
+<TaoEditor v-model="chapter" profile="article" fill :refs="findInBook" :ref-info="describe" :show-refs="showLinks" @ref-open="openEntity" />
+```
+
+`findInBook(query)` returns `{ id, label, hint?, icon?, avatar? }` items; `describe(id)` returns `{ label, hint?, missing? }` from what
+the app has now (nothing for a deleted one: the tooltip says «Not found»). Select words and press «Link to…» (Ctrl/Cmd+Shift+L), or
+type `@` (refs take `@` only when there is no `mentions`). The words stay as written; collect the ids from the stored document
+(`marks` of type `ref`) for «where is this character mentioned», and take the mark off (not the words) when the thing is deleted.
+Markdown keeps them as `[words](ref:id)`.
+
 ## A project's own profile
 
 ```ts
@@ -97,7 +109,7 @@ Set `--te-*` variables for the look. The viewer `TaoEditorView` needs no TaoUI e
 
 - Saving `editor.getDoc()` without `normalizeDoc` on the server: the client is not trusted.
 - A different profile in the viewer than the author had: the viewer hides what its profile does not allow (a wider `article` default is used for showing).
-- Trusting a mention `id` from the document.
+- Trusting a mention or ref `id` from the document.
 - Putting the stored JSON or its text through `v-html`: render with the viewer or `toHtml`.
 - Expecting typing or pasting to convert Markdown. For an explicit import, pass `markdownToDoc(markdown, profile)` to the editor as its document.
 - Wrapping the editor in an element with `overflow: hidden` and using `sticky`: sticky needs a scrolling ancestor that is the page or the container you mean.

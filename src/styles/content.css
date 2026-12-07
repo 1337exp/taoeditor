@@ -169,6 +169,26 @@
     outline-offset: 1px;
 }
 
+/* A ref (0.7.0): text that names something of the app. A quiet dotted line, never a link colour; `tao-refs-hidden` on any
+   ancestor hides the line until the pointer is over the text. */
+.tao-ref {
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--te-ref-line, color-mix(in srgb, currentColor 50%, transparent));
+    text-underline-offset: 0.2em;
+}
+.tao-refs-hidden .tao-ref:not(:hover) {
+    text-decoration-line: none;
+}
+.tao-content .tao-ref[role="button"] {
+    cursor: pointer;
+}
+.tao-content .tao-ref:focus-visible {
+    outline: 2px solid var(--te-focus, light-dark(#2f6df6, #7aa5ff));
+    outline-offset: 1px;
+}
+
 /* Spoiler in the viewer: hidden until the reader clicks it or presses Enter / Space. */
 .tao-content .tao-spoiler {
     border-radius: var(--te-radius, 3px);

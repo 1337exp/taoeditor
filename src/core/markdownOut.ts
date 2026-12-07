@@ -1,12 +1,12 @@
 /**
  * A document to Markdown (CommonMark plus GFM tables and strikethrough). Text is escaped so that it reads back as the same
  * text through `markdownToDoc`. What Markdown has no syntax for is dropped and the text stays: colours, size, underline,
- * superscript, subscript, spoiler, alignment, indents; a mention becomes its `@name`. This is an explicit door: the editor
+ * superscript, subscript, spoiler, alignment, indents; a mention becomes its `@name`, a ref `[text](ref:id)`. This is an explicit door: the editor
  * itself never writes or reads Markdown.
  *
  * Документ в Markdown (CommonMark плюс таблицы и зачёркивание GFM). Текст экранируется так, чтобы `markdownToDoc` читал
  * его обратно тем же текстом. Для чего в Markdown нет синтаксиса, то отбрасывается, а текст остаётся: цвета, размер,
- * подчёркивание, верхний и нижний индекс, спойлер, выравнивание, отступы; упоминание становится `@имя`.
+ * подчёркивание, верхний и нижний индекс, спойлер, выравнивание, отступы; упоминание становится `@имя`, метка ref `[текст](ref:id)`.
  */
 import type { DocMark, DocNode } from './model';
 import { normalizeDoc } from './normalize';
@@ -183,10 +183,12 @@ function partsOf(nodes: readonly DocNode[]): Part[] {
         if (text === '') continue;
         const marks = node.marks;
         const link = has(marks, 'link');
+        // a ref is written as a link with the address `ref:<id>`: the import reads it back (never both on one text)
+        const ref = has(marks, 'ref');
         const code = has(marks, 'code') !== undefined;
         parts.push({
             text,
-            link: link ? String(link.attrs?.href ?? '') : undefined,
+            link: link ? String(link.attrs?.href ?? '') : ref ? `ref:${String(ref.attrs?.id ?? '')}` : undefined,
             em: code ? [] : EM_ORDER.filter((em) => has(marks, em)),
             code,
         });

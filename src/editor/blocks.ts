@@ -98,14 +98,14 @@ export const tabOut = (schema: Schema): Command => (state, dispatch) => {
     return items >= 2 ? liftListItem(item)(state, dispatch) : false;
 };
 
-/** Removes every mark from the selection except the link; with a caret it clears what the next typing would carry. */
+/** Removes every mark from the selection except the link and the ref; with a caret it clears what the next typing would carry. */
 export function clearFormatting(schema: Schema): Command {
     return (state, dispatch) => {
         const { from, to, empty } = state.selection;
         if (dispatch) {
             let tr = state.tr;
             if (empty) tr = tr.setStoredMarks([]);
-            else for (const type of Object.values(schema.marks)) if (type.name !== 'link') tr = tr.removeMark(from, to, type);
+            else for (const type of Object.values(schema.marks)) if (type.name !== 'link' && type.name !== 'ref') tr = tr.removeMark(from, to, type);
             dispatch(tr);
         }
         return true;

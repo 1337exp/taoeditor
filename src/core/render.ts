@@ -48,6 +48,9 @@ function wrapMark(mark: DocMark, child: RenderNode, path: string): RenderElement
     switch (mark.type) {
         case 'link':
             return el('a', [child], { href: String(mark.attrs?.href ?? ''), rel: LINK_REL, target: '_blank' });
+        // the id is checked by the normalizer (letters, digits, `_.:-`): the app decides what it opens
+        case 'ref':
+            return el('span', [child], { class: 'tao-ref', 'data-ref': String(mark.attrs?.id ?? '') });
         case 'bold':
             return el('strong', [child]);
         case 'italic':

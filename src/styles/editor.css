@@ -142,6 +142,11 @@
 .tao-editor-suggest-item--active {
     background: var(--te-active-bg, light-dark(#eceff4, #2f343d));
 }
+/* a picture or an icon before the name (the list of refs) */
+.tao-editor-suggest-pic {
+    flex: none;
+    align-self: center;
+}
 .tao-editor-suggest-hint {
     margin-inline-start: auto;
     font-size: 0.85em;
@@ -243,6 +248,64 @@
 .tao-editor-style {
     flex-direction: column;
     min-width: 9em;
+}
+
+/* «Link»: the ref at the caret (its name, open, unlink), a search field and the list. */
+.tao-editor-refs {
+    flex-direction: column;
+    width: min(20em, 100%);
+    gap: 0.25em;
+}
+.tao-editor-refs-current {
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+    padding: 0 0.25em;
+}
+.tao-editor-refs-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+.tao-editor-refs-name--missing,
+.tao-editor-ref-tip--missing .tao-editor-ref-tip-name {
+    font-weight: normal;
+    color: var(--te-text-muted, light-dark(#5b6270, #9aa1ae));
+}
+.tao-editor-refs-list {
+    max-height: 14em;
+    overflow-y: auto;
+}
+.tao-editor-refs-empty {
+    padding: 0.3em 0.5em;
+    color: var(--te-text-muted, light-dark(#5b6270, #9aa1ae));
+}
+
+/* The tooltip of a ref under the pointer: what it points at now, and «Open». */
+.tao-editor-ref-tip {
+    position: absolute;
+    z-index: var(--te-z, 20);
+    box-sizing: border-box;
+    max-width: min(22em, 100%);
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25em 0.5em;
+    padding: 0.25em 0.5em;
+    background: var(--te-panel-bg, light-dark(#fff, #23262d));
+    border: 1px solid var(--te-border, light-dark(#d5d9e0, #3a3f49));
+    border-radius: var(--te-panel-radius, 0.5em);
+    box-shadow: var(--te-panel-shadow, 0 4px 16px rgb(0 0 0 / 0.25));
+}
+.tao-editor-ref-tip-name {
+    font-weight: 600;
+}
+.tao-editor-ref-tip-hint {
+    font-size: 0.875em;
+    color: var(--te-text-muted, light-dark(#5b6270, #9aa1ae));
 }
 
 /* The cells a drag or a Shift-click selected (prosemirror-tables): a tint, and no native selection on top of it. */

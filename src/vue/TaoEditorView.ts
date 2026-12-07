@@ -41,6 +41,8 @@ export const TaoEditorView = defineComponent({
     emits: {
         /** A mention was clicked (or Enter / Space on it): its id. Mentions are plain text unless something listens. */
         mention: (_id: string) => true,
+        /** A ref was clicked (or Enter / Space on it): its id. Refs are plain text with a dotted line unless something listens. */
+        'ref-open': (_id: string) => true,
     },
     setup(props, { emit }) {
         const instance = getCurrentInstance();
@@ -72,6 +74,18 @@ export const TaoEditorView = defineComponent({
                     if (event.key !== 'Enter' && event.key !== ' ') return;
                     event.preventDefault();
                     emit('mention', mentionId);
+                };
+            }
+            const refId = item.attrs?.['data-ref'];
+            const props = instance?.vnode.props;
+            if (refId !== undefined && props && ('onRefOpen' in props || 'onRef-open' in props)) {
+                attrs.role = 'button';
+                attrs.tabindex = '0';
+                attrs.onClick = () => emit('ref-open', refId);
+                attrs.onKeydown = (event: KeyboardEvent) => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    emit('ref-open', refId);
                 };
             }
             if (item.spoiler !== undefined) {

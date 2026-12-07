@@ -1,11 +1,11 @@
 /**
  * Markdown to a document. A small hand-written reader for the subset the document model has: paragraphs, headings 1 to 3,
  * quotes, fenced and indented code, bullet and ordered lists with nesting, tables (GFM), and the marks bold, italic,
- * strikethrough, inline code and link. It never throws: what it does not understand stays text. The result goes through
+ * strikethrough, inline code, link, and a ref (`[text](ref:id)`). It never throws: what it does not understand stays text. The result goes through
  * `normalizeDoc`, so it is already canonical for the profile. This is an explicit door: the editor itself never reads Markdown.
  *
  * Markdown в документ. Небольшой читатель, написанный вручную, под то, что есть в модели: абзацы, заголовки 1–3, цитаты,
- * код (ограждённый и с отступом), списки с вложенностью, таблицы (GFM) и марки: жирный, курсив, зачёркнутый, код, ссылка.
+ * код (ограждённый и с отступом), списки с вложенностью, таблицы (GFM) и марки: жирный, курсив, зачёркнутый, код, ссылка и метка ref (`[текст](ref:id)`).
  * Не бросает исключений: непонятное остаётся текстом. Результат проходит через `normalizeDoc`, то есть уже канонический
  * для профиля. Это явная дверь: сам редактор Markdown не читает.
  */
@@ -612,7 +612,9 @@ function parseInline(src: string, cell: boolean, soft: Soft): DocNode[] {
             const close = toks.length;
             toks.push({ k: 'text', s: '' });
             pairDelims(delims, opener.bottom, ranges);
-            const mark: DocMark = { type: 'link', attrs: { href: tail.href } };
+            // `[Kaiden](ref:6c3ng7cz)` is a ref; the normalizer drops a bad id (the text stays) and a profile without refs
+            const mark: DocMark =
+                !opener.image && tail.href.startsWith('ref:') ? { type: 'ref', attrs: { id: tail.href.slice(4) } } : { type: 'link', attrs: { href: tail.href } };
             ranges.push({ from: opener.at, to: close, mark });
             (toks[opener.at] as { s: string }).s = '';
             // an image has no node: its description stays as a link; with no description the address is the text

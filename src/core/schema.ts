@@ -131,7 +131,13 @@ export const NODES: Readonly<Record<string, NodeSpec>> = {
 
 /** Marks in canonical order: the outermost first. / Марки в каноническом порядке: внешняя первой. */
 export const MARKS: Readonly<Record<string, MarkSpec>> = {
-    link: { attrs: { href: { default: '', required: true, check: (value) => safeUrl(value) ?? undefined } }, excludes: ['underline'] },
+    link: { attrs: { href: { default: '', required: true, check: (value) => safeUrl(value) ?? undefined } }, excludes: ['underline', 'ref'] },
+    // Any text that names something of the app (a character, a place): the text stays as written, the id says what it is. The id
+    // has the form of a mention's; a bad one means there is no mark, the text stays. Not a link and never with one: of the two the
+    // link stays in a stored document, in the editor the one set last.
+    // Любой текст, который называет что-то из приложения (персонажа, место): текст остаётся как написан, id говорит, что это.
+    // Id в форме id упоминания; с плохим метки нет, текст остаётся. Не ссылка и не вместе с ней.
+    ref: { attrs: { id: { default: '', required: true, check: (value) => NODES.mention.attrs!.id.check(value) } }, excludes: ['link'] },
     bold: {},
     italic: {},
     underline: {},
@@ -165,7 +171,8 @@ const ARTICLE_NODES = [...COMMENT_NODES, 'heading'] as const;
 // Ready profiles are a starting point (a project can take marks away or define its own). Colours, underline, subscript, alignment
 // and indents are for articles; a comment keeps the superscript, a chat does not (decision of the user, 2026-11-07: the comment
 // bar is the one of Reddit: bold, italic, strikethrough, superscript, size, link, lists, spoiler, quote, code, code block, table).
-const COMMENT_MARKS = MARK_ORDER.filter((m) => m !== 'color' && m !== 'background' && m !== 'subscript' && m !== 'underline');
+// `ref` (0.7.0) is for an article: the text of a book, a note that names what the app knows.
+const COMMENT_MARKS = MARK_ORDER.filter((m) => m !== 'color' && m !== 'background' && m !== 'subscript' && m !== 'underline' && m !== 'ref');
 const CHAT_MARKS = COMMENT_MARKS.filter((m) => m !== 'superscript');
 
 export const PROFILES = {

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- **Refs: any words can point at something of the app** (a character, a place of a book), asked by app-storyteller. A new mark `ref` with an `id` (the form of a mention id); the words stay exactly as written. In `article` only (`comment` and `chat` drop it and keep the words); never together with a link (a stored document keeps the link, the editor the one set last); not inclusive: typing right after it is plain text.
+- `TaoEditor`: `refs` (a search, like `mentions`) adds «Link to…» to the toolbar (Ctrl/Cmd+Shift+L) for the selected words: a search field with the words, the host's list, and for the ref at the caret its name, «Open» and «Unlink». `@` puts in the chosen name as text with a ref when `mentions` is not set. `refInfo(id)` feeds a tooltip on hover with «Not found» for a deleted thing; `ref-open(id)` on Ctrl/Cmd+click or «Open». A quiet dotted line (`--te-ref-line`, bridged to the muted text of TaoUI); `showRefs: false` or the class `tao-refs-hidden` shows it only under the pointer. Texts in `labelsEn` and `labelsRu` (`ref`, `refList`, `refSearch`, `refNothing`, `refRemove`, `refOpen`, `refMissing`). New types `RefItem`, `RefInfo`.
+- The engine: `setRef(id | null)` (the spaces at the edges of a selection stay out; a caret in a ref acts on all of it), `refAt()`, `insertRef(trigger, item)`, and `MentionHooks.as: 'ref'` for the `@` trigger. Clearing the formatting keeps a ref like a link. Pasted `span[data-ref]` counts only with a good id.
+- The core: `toHtml` renders `<span class="tao-ref" data-ref="id">`, plain text is just the words; Markdown reads and writes `[words](ref:id)` (an image is never a ref).
+- `TaoEditorView`: a ref is a button with `ref-open(id)` when the app listens, like a mention.
+- The demo: the article has a fake book to link to, a «Show links» switch, and refs in Features.
+
 ## 0.6.0
 
 - **`fill`: the editor takes the height of its container** (a side pane, a page of notes). The toolbar keeps its own height, the field takes the rest and scrolls inside. The container is a flex column (the editor grows in it) or a box with a height; `fill` overrides `maxHeight` and `maxRows` and turns `sticky` off. It replaces the four rules an app wrote itself. The demo has a switch for it in Features.
