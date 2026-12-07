@@ -63,7 +63,7 @@ Event `mention(id)`: a mention was clicked; `ref-open(id)`: a ref was clicked. B
 - `docToMarkdown(input, { profile? })` normalizes the input and exports Markdown in the same dialect. Both functions default to the `article` profile. Markdown export drops formatting that the dialect cannot represent, such as colour and alignment.
 - `PROFILES`, `resolveProfile`, `withoutFeatures(base, { marks, nodes, features })`, `defineProfile({ name, nodes, marks, features?, spaced? })`.
 - Names: marks `link ref bold italic underline strike superscript subscript size color background spoiler code`; nodes `paragraph heading
-  blockquote codeBlock bulletList orderedList listItem hardBreak mention table tableRow tableCell tableHeader` (taking `table` away takes its
+  blockquote codeBlock bulletList orderedList listItem horizontalRule hardBreak mention table tableRow tableCell tableHeader` (taking `table` away takes its
   parts too); features `indent align history` (`history` = the Undo and Redo buttons).
 - `safeUrl`, `parseColor` (`#rgb`, `#rrggbb`, `rgb()` → `#rrggbb`), `MAX_DEPTH`, `TABLE_MAX_ROWS` (50), `TABLE_MAX_COLUMNS` (20).
 
@@ -73,7 +73,7 @@ For your own toolbar or your own framework. Options: `profile`, `doc`, `submit`,
 `onChange`, `onSend`, `onUpdate`. The handle: `getDoc`, `setDoc`, `clear`, `isEmpty`, `issues` (must stay empty), `toggleMark`,
 `isMarkActive`, `setLink`, `setRef` (an id or `null`)/`refAt`, `insertRef`, `setColor`/`colorOf`, `setSize`/`sizeOf`, `setAlign`/`alignOf`, `setBlockStyle`/`blockStyleAt`, `toggleList`,
 `toggleQuote`, `toggleCodeBlock`, `indent`/`outdent`, `canIndent`/`canOutdent`, `isBlockActive`, `clearFormatting`, `insertMention`,
-`insertText`, `insertTable`, `inTable`, `tableCommand`/`canTableCommand`, `undo`/`redo`, `canUndo`/`canRedo`, `focus`, `destroy`.
+`insertText`, `insertRule` (a divider at the caret), `insertTable`, `inTable`, `tableCommand`/`canTableCommand`, `undo`/`redo`, `canUndo`/`canRedo`, `focus`, `destroy`.
 Commands return `false` when they do not apply. `mentions: { onTrigger, onKey, as: 'ref' }` makes `@` work where a ref can be (then
 `insertRef`, not `insertMention`).
 
@@ -86,4 +86,4 @@ Colours are stored as `#rrggbb`. Black ink and white paper in pasted HTML are ig
 ## Styling variables (`--te-*`)
 
 Read with built-in fallbacks, so the editor looks right without TaoUI. The bridge `taoui.css` maps the themed ones (colours, fonts, radii,
-shadows) to TaoUI tokens. The dotted line of a ref: `--te-ref-line`. The rows of the lists after `@` and in «Link to…»: `--te-item-padding-y`, `--te-item-padding-x` (the bridge sets them to the padding of a TaoUI control), `--te-pic-size` (the slot of a picture). The tooltip of a ref: `--te-tip-padding-y`, `--te-tip-padding-x` (the padding of a TaoUI tooltip). Sizes you set yourself: `--te-min-height`, `--te-max-height`, `--te-sticky-top`, `--te-z-sticky` (the sticky bar over your own headers, 5 by default), `--te-block-gap`, `--te-emoji-columns`, `--te-z`. The full list is in the comment at the top of `editor.css` and `content.css`.
+shadows) to TaoUI tokens. The dotted line of a ref: `--te-ref-line`. The divider: `--te-rule` (its line, `none` for none) and `--te-rule-mark` (text in its place, a book: `'* * *'`). The rows of the lists after `@` and in «Link to…»: `--te-item-padding-y`, `--te-item-padding-x` (the bridge sets them to the padding of a TaoUI control), `--te-pic-size` (the slot of a picture). The tooltip of a ref: `--te-tip-padding-y`, `--te-tip-padding-x` (the padding of a TaoUI tooltip). Sizes you set yourself: `--te-min-height`, `--te-max-height`, `--te-sticky-top`, `--te-z-sticky` (the sticky bar over your own headers, 5 by default), `--te-block-gap`, `--te-emoji-columns`, `--te-z`. The full list is in the comment at the top of `editor.css` and `content.css`.

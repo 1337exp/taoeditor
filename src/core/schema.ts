@@ -82,7 +82,7 @@ const CELL_BLOCKS = ['paragraph', 'bulletList', 'orderedList'] as const;
 export const NODES: Readonly<Record<string, NodeSpec>> = {
     doc: {
         kind: 'block',
-        children: ['paragraph', 'heading', 'blockquote', 'codeBlock', 'bulletList', 'orderedList', 'table'],
+        children: ['paragraph', 'heading', 'blockquote', 'codeBlock', 'bulletList', 'orderedList', 'table', 'horizontalRule'],
         required: true,
     },
     paragraph: { kind: 'block', children: INLINE, marks: true, attrs: BLOCK_ATTRS },
@@ -116,6 +116,9 @@ export const NODES: Readonly<Record<string, NodeSpec>> = {
     tableRow: { kind: 'block', children: ['tableCell', 'tableHeader'], required: true, limit: TABLE_MAX_COLUMNS },
     tableCell: { kind: 'block', children: CELL_BLOCKS, required: true },
     tableHeader: { kind: 'block', children: CELL_BLOCKS, required: true },
+    // A divider (HTML's `<hr>`): a break that is not a heading, a change of scene in a story. Only between the blocks of the document.
+    // Разделитель (`<hr>` в HTML): граница, которая не заголовок, смена сцены в рассказе. Только между блоками документа.
+    horizontalRule: { kind: 'block', children: [] },
     hardBreak: { kind: 'inline', children: [] },
     mention: {
         kind: 'inline',
@@ -166,12 +169,12 @@ export interface Profile {
 
 const CHAT_NODES = ['paragraph', 'text', 'hardBreak', 'mention', 'blockquote', 'codeBlock'] as const;
 const COMMENT_NODES = [...CHAT_NODES, 'bulletList', 'orderedList', 'listItem', 'table', ...TABLE_PARTS] as const;
-const ARTICLE_NODES = [...COMMENT_NODES, 'heading'] as const;
+const ARTICLE_NODES = [...COMMENT_NODES, 'heading', 'horizontalRule'] as const;
 
 // Ready profiles are a starting point (a project can take marks away or define its own). Colours, underline, subscript, alignment
 // and indents are for articles; a comment keeps the superscript, a chat does not (decision of the user, 2026-11-07: the comment
 // bar is the one of Reddit: bold, italic, strikethrough, superscript, size, link, lists, spoiler, quote, code, code block, table).
-// `ref` (0.7.0) is for an article: the text of a book, a note that names what the app knows.
+// `ref` (0.7.0) is for an article: the text of a book, a note that names what the app knows. So is the divider (0.9.0).
 const COMMENT_MARKS = MARK_ORDER.filter((m) => m !== 'color' && m !== 'background' && m !== 'subscript' && m !== 'underline' && m !== 'ref');
 const CHAT_MARKS = COMMENT_MARKS.filter((m) => m !== 'superscript');
 

@@ -85,6 +85,9 @@ function block(node: DocNode, flip: boolean): string {
             return list(node, flip);
         case 'table':
             return table(node);
+        case 'horizontalRule':
+            // the sign of a scene break in a book; `---` under a line of text would make it a heading
+            return '* * *';
         default:
             return '';
     }

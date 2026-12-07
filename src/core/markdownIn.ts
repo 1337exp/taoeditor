@@ -141,7 +141,8 @@ function parseBlocks(lines: readonly string[], depth: number, soft: Soft): DocNo
             continue;
         }
         if (HR.test(line)) {
-            i += 1; // a horizontal rule: the model has none, it only separates
+            i += 1; // a divider; a profile without it drops it, the blocks around stay apart
+            out.push({ type: 'horizontalRule' });
             continue;
         }
         if (QUOTE.test(line)) {

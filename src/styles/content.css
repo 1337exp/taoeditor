@@ -11,6 +11,7 @@
  *   --te-font-family  --te-font-size  --te-line-height  --te-text  --te-text-muted
  *   --te-link  --te-border  --te-code-bg  --te-code-font  --te-radius  --te-block-gap
  *   --te-spoiler-bg (hidden)  --te-spoiler-open-bg (opened)  --te-focus
+ *   --te-rule (the line of a divider, `none` for none)  --te-rule-mark (text in its place: `'* * *'`)
  *
  * Содержимое документа: как он выглядит и в показе (`.tao-content`), и в редакторе (`.tao-editor`).
  * Под TaoUI добавьте тому же элементу `tao-prose`: текстом займётся типографика TaoUI, а нейтральные правила
@@ -73,6 +74,32 @@
     background: none;
     padding: 0;
     font-size: inherit;
+}
+
+/*
+ * The divider (`<hr>`, a break of scene). A line by default; a book sets `--te-rule: none` and `--te-rule-mark: '* * *'` and
+ * gets the mark in the middle instead. Two-part selectors, so the line and the mark win over `tao-prose` too; its gap stays.
+ * Разделитель (`<hr>`, смена сцены). По умолчанию линия; книга ставит `--te-rule: none` и `--te-rule-mark: '* * *'` и
+ * получает знак посередине. Селекторы из двух частей, чтобы линия и знак побеждали и `tao-prose`; зазор остаётся его.
+ */
+:where(.tao-content, .tao-editor):where(:not(.tao-prose)) :where(hr) {
+    margin: 1.5em 0;
+}
+.tao-content hr,
+.tao-editor hr {
+    height: auto;
+    overflow: visible;
+    border: 0;
+    border-top: var(--te-rule, 1px solid var(--te-border, light-dark(#d5d9e0, #3a3f49)));
+    color: var(--te-text-muted, light-dark(#5b6270, #9aa1ae));
+    text-align: center;
+}
+.tao-content hr::after,
+.tao-editor hr::after {
+    content: var(--te-rule-mark, none);
+    /* the spacing comes after every letter, the last one too: as much before the first keeps the mark in the middle */
+    padding-inline-start: 0.4em;
+    letter-spacing: 0.4em;
 }
 
 /* Indent levels of paragraphs and headings (the document stores a number 1 to 8, not a style). Two classes: it also wins over `tao-prose`. */

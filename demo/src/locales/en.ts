@@ -124,6 +124,7 @@ export const en = {
             orderedList: 'Numbered list',
             heading: 'Headings',
             table: 'Tables',
+            horizontalRule: 'Divider',
             mention: 'Mention',
             indent: 'Indent',
             align: 'Alignment',

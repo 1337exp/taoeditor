@@ -67,7 +67,7 @@ Imports are **by subpath**, there is no root entry: `/core` (no DOM, runs on a s
 
 ## What each profile has (the ready ones)
 
-- `article`: everything: all marks (colours, underline, subscript, refs...), headings 1–3, lists, quote, code block, tables, indents,
+- `article`: everything: all marks (colours, underline, subscript, refs...), headings 1–3, lists, quote, code block, tables, a divider, indents,
   alignment, the Undo and Redo buttons. Paragraphs have a gap (`spaced`).
 - `comment`: the bar of Reddit: bold, italic, strikethrough, superscript, size, link, spoiler, code, code block, lists, quote, table,
   mentions.

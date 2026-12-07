@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- **A divider** (`horizontalRule`), asked by app-storyteller for a change of scene in a book. A new leaf block, only between the blocks of the document, in `article` (`comment` and `chat` drop it and keep the blocks around it apart). HTML: `<hr>` (pasted `<hr>` is one too). Markdown: written as `* * *`, and `---`, `***`, `___`, `- - -` are read as one; before, the model had none and a `* * *` from an agent was lost on the way in. Plain text: an empty line, so a word count does not count the stars.
+- `TaoEditor`: the **Divider** button after Table (`ToolName` `'divider'`, labels `divider`): it puts the divider at the caret (an empty line becomes it, a line is split in its middle, from a heading, a list or a table it goes after that block) and the caret on the line after it. Typed `* * *` stays text, like everything typed. The engine: `insertRule()`. Backspace at the start of the line after it takes it away; a click chooses it whole (`--te-focus` outline).
+- The look: a line by default (`--te-rule`, the colour of `--te-border`); `--te-rule: none; --te-rule-mark: '* * *'` shows a mark in the middle instead, as books do. Both win over `tao-prose`; its gap stays.
+
 ## 0.8.1
 
 - **A document replaced from outside closes what was open about the old one**, found by app-storyteller (a draft thrown away while the list after `@` was up). `setDoc` and `clear` make a new state, and the engine builds the views of the plugins again without an update, so the `@` trigger never heard it was over: the list stayed, and a pick wrote the name into the new text at the old places. Now the old view, as it goes, tells the host the trigger is over (`MentionHooks.onTrigger(null)`). In `TaoEditor` a new `modelValue` also closes the popups of the toolbar, «Link to…» and the link row: what they would change is not there any more.

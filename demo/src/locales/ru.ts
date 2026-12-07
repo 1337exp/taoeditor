@@ -126,6 +126,7 @@ export const ru: Dictionary = {
             orderedList: 'Нумерованный список',
             heading: 'Заголовки',
             table: 'Таблицы',
+            horizontalRule: 'Разделитель',
             mention: 'Упоминание',
             indent: 'Отступ',
             align: 'Выравнивание',

@@ -70,6 +70,12 @@ type `@` (refs take `@` only when there is no `mentions`). The words stay as wri
 (`marks` of type `ref`) for «where is this character mentioned», and take the mark off (not the words) when the thing is deleted.
 Markdown keeps them as `[words](ref:id)`.
 
+A change of scene is the divider (the Divider button, `* * *` in Markdown). Show it as a book does:
+
+```css
+.chapter { --te-rule: none; --te-rule-mark: '* * *'; }
+```
+
 ## A project's own profile
 
 ```ts

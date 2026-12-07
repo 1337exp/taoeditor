@@ -10,7 +10,7 @@ import { bookInfo, searchBook } from '../book';
 import { searchPeople } from '../people';
 import { PASTE_SAMPLES } from '../samples';
 
-const BLOCKS = ['blockquote', 'codeBlock', 'bulletList', 'orderedList', 'heading', 'table'] as const;
+const BLOCKS = ['blockquote', 'codeBlock', 'bulletList', 'orderedList', 'heading', 'table', 'horizontalRule'] as const;
 const INLINE = ['mention'] as const;
 const ATTRIBUTES = ['indent', 'align'] as const;
 

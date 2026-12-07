@@ -410,6 +410,13 @@
     color: var(--te-text-muted, light-dark(#5b6270, #9aa1ae));
 }
 
+/* A divider chosen as a whole (a click on it): Backspace or Delete takes it away. */
+.tao-editor hr.ProseMirror-selectednode {
+    outline: 2px solid var(--te-focus, light-dark(#2f6df6, #7aa5ff));
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
 /* The gap cursor (prosemirror-gapcursor): a blinking line where a caret cannot be in text, e.g. before a table at the start. */
 .tao-editor .ProseMirror-gapcursor {
     display: none;

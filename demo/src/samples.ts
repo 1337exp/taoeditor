@@ -26,6 +26,8 @@ export const SAMPLE_ARTICLE: Doc = doc(
     { type: 'heading', attrs: { level: 2 }, content: [t('Lists and quotes')] },
     { type: 'bulletList', content: [{ type: 'listItem', content: [p(t('A bulleted list'))] }, { type: 'listItem', content: [p(t('with a nested one')), { type: 'orderedList', content: [{ type: 'listItem', content: [p(t('Tab nests an item'))] }, { type: 'listItem', content: [p(t('Shift+Tab brings it back'))] }] }] }] },
     { type: 'blockquote', content: [p(t('A quote keeps '), t('its marks', italic), t('.'))] },
+    { type: 'horizontalRule' },
+    p(t('A divider above: a break that is not a heading, a change of scene in a story (the Divider button, '), t('* * *', code), t(' in Markdown).')),
     { type: 'heading', attrs: { level: 2 }, content: [t('Tables')] },
     {
         type: 'table',

@@ -58,6 +58,8 @@ export interface TaoEditorLabels {
     mentionList: string;
     more: string;
     table: string;
+    /** The divider between scenes (`<hr>`). / Разделитель сцен. */
+    divider: string;
     tableGrid: string;
     tableRowAbove: string;
     tableRowBelow: string;
@@ -129,6 +131,7 @@ export const labelsEn: Readonly<TaoEditorLabels> = Object.freeze({
     mentionList: 'People',
     more: 'More',
     table: 'Table',
+    divider: 'Divider',
     tableGrid: 'Table size',
     tableRowAbove: 'Insert row above',
     tableRowBelow: 'Insert row below',
@@ -197,6 +200,7 @@ export const labelsRu: Readonly<TaoEditorLabels> = Object.freeze({
     mentionList: 'Люди',
     more: 'Ещё',
     table: 'Таблица',
+    divider: 'Разделитель',
     tableGrid: 'Размер таблицы',
     tableRowAbove: 'Вставить строку выше',
     tableRowBelow: 'Вставить строку ниже',

@@ -108,6 +108,22 @@ describe('the app sets the toolbar: `tools`', () => {
     });
 });
 
+describe('the divider button (0.9.0)', () => {
+    it('an article has it after Table, a comment does not; a click puts the divider in and the caret on the line after it', async () => {
+        const m = mount({ profile: 'article' });
+        const c = mount({ profile: 'comment' });
+        await nextTick();
+        const list = names(m.host);
+        expect(list.slice(list.indexOf('Table'), list.indexOf('Table') + 2)).toEqual(['Table', 'Divider']);
+        expect(names(c.host)).not.toContain('Divider');
+        type(m.engine(), 'scene one');
+        btn(m.host, 'Divider').click();
+        type(m.engine(), 'two');
+        expect(m.engine().getDoc().content.map((n) => n.type)).toEqual(['paragraph', 'horizontalRule', 'paragraph']);
+        expect(toPlainText(m.engine().getDoc())).toBe('scene one\n\ntwo');
+    });
+});
+
 describe('block buttons', () => {
     it('a list button makes the list, shows pressed, and the indent buttons wake up', async () => {
         const m = mount({ profile: 'article' });

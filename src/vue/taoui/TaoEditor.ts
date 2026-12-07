@@ -55,6 +55,8 @@ registerTaoIcons({
     'te-color': { body: '<path d="M6.5 15.5L12 4.5l5.5 11M8.4 11.5h7.2"/><path d="M5 20h14"/>' },
     'te-code': { body: '<path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/>' },
     'te-code-block': { body: '<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 9.5L7.5 12l2.5 2.5M14 9.5l2.5 2.5-2.5 2.5"/>' },
+    // two lines of text with a break between them / две строки текста и граница между ними
+    'te-divider': { body: '<path d="M4 5.5h16M4 18.5h16"/><path stroke-width="2.8" d="M7 12h.01M12 12h.01M17 12h.01"/>' },
     'te-table': { body: '<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 10h16M4 14.5h16M10 5v14"/>' },
     'te-dots': { body: '<path stroke-width="3.6" d="M5.5 12h.01M12 12h.01M18.5 12h.01"/>' },
     'te-trash': { body: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5"/>' },
@@ -156,6 +158,7 @@ export type ToolName =
     | 'indent'
     | 'quote'
     | 'table'
+    | 'divider'
     | 'clear';
 
 /**
@@ -172,7 +175,7 @@ export const DEFAULT_TOOLBAR: ToolbarLayout = [
     ['undo', 'redo'],
     ['blockStyle', 'size'],
     ['bold', 'italic', 'underline', 'strike', 'superscript', 'subscript', 'code', 'codeBlock', 'spoiler', 'link', 'ref', 'colors'],
-    ['align', 'numbered', 'bulleted', 'outdent', 'indent', 'quote', 'table'],
+    ['align', 'numbered', 'bulleted', 'outdent', 'indent', 'quote', 'table', 'divider'],
     ['clear'],
 ];
 
@@ -887,6 +890,7 @@ export const TaoEditor = defineComponent({
                     toggleMenu('table');
                 }, { pressed: (tableOpen.value && tableFrom.value === 'toolbar') || (handle?.inTable() ?? false), class: 'tao-editor-table-button' });
             }
+            if (nodes.includes('horizontalRule')) buttons.divider = tool(text.divider, 'te-divider', () => handle?.insertRule());
             if (marks.some((m) => m !== 'link')) buttons.clear = tool(text.clear, 'te-clear', () => handle?.clearFormatting());
 
             const panel: VNode[] = [];

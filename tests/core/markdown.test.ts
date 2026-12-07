@@ -55,9 +55,10 @@ describe('mapping: blocks', () => {
         same(doc({ type: 'codeBlock' }), '```\n```');
     });
 
-    it('a horizontal rule has no node: it is dropped and only separates', () => {
-        expect(markdownToDoc('a\n\n---\n\nb')).toEqual(canon(doc(para(text('a')), para(text('b')))));
-        expect(markdownToDoc('***\n___\n- - -')).toEqual(canon(doc(para())));
+    // an article keeps it as a divider (0.9.0): tests/core/rule.test.ts
+    it('a horizontal rule in a profile without the divider is dropped and only separates', () => {
+        expect(markdownToDoc('a\n\n---\n\nb', PROFILES.comment)).toEqual(canon(doc(para(text('a')), para(text('b'))), PROFILES.comment));
+        expect(markdownToDoc('***\n___\n- - -', PROFILES.comment)).toEqual(canon(doc(para()), PROFILES.comment));
     });
 
     it('indented code and tilde fences are code too', () => {

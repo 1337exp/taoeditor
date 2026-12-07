@@ -11,6 +11,7 @@ import { createPlugins, type SubmitMode } from './plugins';
 import { insertRef, refAt, setRef, type RefSpan } from './refs';
 import { toggleCodeBlock } from './code';
 import { createSchema } from './schema';
+import { insertRule } from './rule';
 import { insertTable, inTable, tableCommand, type TableCommand } from './tables';
 
 export interface EditorOptions {
@@ -88,6 +89,8 @@ export interface EditorHandle {
     insertTable(rows: number, columns: number): boolean;
     /** Is the caret in a table? */
     inTable(): boolean;
+    /** Puts a divider at the caret (a break of scene) and the caret on the line after it. False when the profile has none. */
+    insertRule(): boolean;
     /** A command of the table menu (rows, columns, header, delete). False when it does not apply here. */
     tableCommand(name: TableCommand): boolean;
     canTableCommand(name: TableCommand): boolean;
@@ -186,6 +189,7 @@ export function createEditor(parent: HTMLElement, options: EditorOptions = {}): 
         },
         insertTable: (rows, columns) => insertTable(schema, rows, columns)(view.state, view.dispatch, view),
         inTable: () => inTable(view.state),
+        insertRule: () => insertRule(schema)(view.state, view.dispatch, view),
         tableCommand: (name) => tableCommand(name)(view.state, view.dispatch, view),
         canTableCommand: (name) => tableCommand(name)(view.state),
         setLink(href) {

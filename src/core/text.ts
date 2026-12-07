@@ -3,10 +3,10 @@ import { NODES } from './schema';
 
 /**
  * Plain text of a document: for previews, search, push notifications. Blocks are separated by a
- * newline, a hard break is a newline, marks and structure markers are left out.
+ * newline, a hard break is a newline, marks and structure markers are left out (a divider is an empty line).
  *
  * Простой текст документа: для превью, поиска, пушей. Блоки разделены переводом строки,
- * жёсткий перенос — перевод строки, марки и маркеры структуры опущены.
+ * жёсткий перенос — перевод строки, марки и маркеры структуры опущены (разделитель — пустая строка).
  */
 export function toPlainText(doc: Doc): string {
     return blocksText(doc.content);

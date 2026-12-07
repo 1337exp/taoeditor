@@ -28,7 +28,7 @@ export interface RenderElement {
 export type RenderNode = RenderElement | string;
 
 /** Tags without children and without a closing tag. / Теги без детей и без закрывающего. */
-export const VOID_TAGS: ReadonlySet<string> = new Set(['br']);
+export const VOID_TAGS: ReadonlySet<string> = new Set(['br', 'hr']);
 
 /** `rel` of every link we render. / `rel` каждой выводимой ссылки. */
 export const LINK_REL = 'noopener noreferrer nofollow ugc';
@@ -125,6 +125,8 @@ function block(node: DocNode, path: string): RenderElement {
             return el('td', kids());
         case 'tableHeader':
             return el('th', kids());
+        case 'horizontalRule':
+            return el('hr', []);
         default: {
             // 'paragraph'. An empty one keeps its height, like the engine's trailing break.
             const children = inline(node.content, path);

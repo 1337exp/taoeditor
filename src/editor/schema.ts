@@ -88,6 +88,8 @@ const NODE_DOM: Readonly<Record<string, NodeSpec>> = {
     tableRow: { tableRole: 'row', parseDOM: [{ tag: 'tr' }], toDOM: () => ['tr', 0] },
     tableCell: { tableRole: 'cell', isolating: true, attrs: CELL_ATTRS, parseDOM: [{ tag: 'td' }], toDOM: () => ['td', 0] },
     tableHeader: { tableRole: 'header_cell', isolating: true, attrs: CELL_ATTRS, parseDOM: [{ tag: 'th' }], toDOM: () => ['th', 0] },
+    // a leaf block: a click chooses it whole; Backspace at the start of the line after it (or Delete before it) takes it away
+    horizontalRule: { parseDOM: [{ tag: 'hr' }], toDOM: () => ['hr'] },
     hardBreak: { inline: true, selectable: false, parseDOM: [{ tag: 'br' }], toDOM: () => ['br'] },
     // A mention is one unit: it is selected, deleted and moved over as a whole. Pasted markup only counts if its id and
     // label pass the same checks as the stored document; the app must still verify that the person exists.
