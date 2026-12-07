@@ -488,8 +488,11 @@ export const TaoEditor = defineComponent({
             handle.view.dom.addEventListener('focus', () => emit('focus'));
             handle.view.dom.addEventListener('keydown', (event) => {
                 if (event.key === 'Escape') closeMenus();
-                // «Link»: Ctrl/Cmd+Shift+L, by the place of the key (the same on any layout)
-                if (event.code === 'KeyL' && event.shiftKey && !event.altKey && (mac ? event.metaKey : event.ctrlKey) && props.refs && handle.schema.marks.ref) {
+                // «Link»: Ctrl/Cmd+Shift+L. By the place of the key (the same on any layout), or by the letter and the key code: an event
+                // a tool sends may have no `code`, and its Shift may be only in the capital letter
+                const isL = event.code === 'KeyL' || event.key === 'l' || event.key === 'L' || event.keyCode === 76;
+                const shifted = event.shiftKey || event.key === 'L';
+                if (isL && shifted && !event.altKey && (mac ? event.metaKey : event.ctrlKey) && props.refs && handle.schema.marks.ref) {
                     event.preventDefault();
                     openRefs();
                 }

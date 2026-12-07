@@ -139,6 +139,26 @@ describe('«Link» in the toolbar', () => {
         expect(popup(m.host)).toBeNull();
     });
 
+    it('the key also works from an event with no code (a tool sends the letter): «L», or «l» with Shift; not without Shift or Ctrl', async () => {
+        const m = mount({ refs: search }, para({ type: 'text', text: 'Kaiden' }));
+        await nextTick();
+        select(m.engine(), 1, 7);
+        const send = async (init: KeyboardEventInit): Promise<boolean> => {
+            m.engine().view.dom.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
+            await flush();
+            const open = popup(m.host) !== null;
+            if (open) popup(m.host)!.querySelector('input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            await flush();
+            select(m.engine(), 1, 7);
+            await flush();
+            return open;
+        };
+        expect(await send({ key: 'L', ctrlKey: true, metaKey: true })).toBe(true);
+        expect(await send({ key: 'l', ctrlKey: true, metaKey: true, shiftKey: true })).toBe(true);
+        expect(await send({ key: 'l', ctrlKey: true, metaKey: true })).toBe(false);
+        expect(await send({ key: 'L', shiftKey: true })).toBe(false);
+    });
+
     it('with the caret in a ref: its name now, Unlink takes the whole ref off', async () => {
         const m = mount({ refs: search, refInfo: info }, kaiden);
         await nextTick();
