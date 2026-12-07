@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+- **A document replaced from outside closes what was open about the old one**, found by app-storyteller (a draft thrown away while the list after `@` was up). `setDoc` and `clear` make a new state, and the engine builds the views of the plugins again without an update, so the `@` trigger never heard it was over: the list stayed, and a pick wrote the name into the new text at the old places. Now the old view, as it goes, tells the host the trigger is over (`MentionHooks.onTrigger(null)`). In `TaoEditor` a new `modelValue` also closes the popups of the toolbar, «Link to…» and the link row: what they would change is not there any more.
+- **The `sticky` toolbar takes the ground of the page under it**, `--te-sticky-bg`, instead of the colour of a popup (`--te-panel-bg`), which in the dark theme of TaoUI is a lighter box and made the toolbar look like another component than the other editors of the page. Under TaoUI the bridge sets it to the ground of the blocks of a `TaoWorkbench` (`--tao-workbench-block-bg`, TaoUI 6.17.0), else to `--tao-color-bg`. Without the bridge it is the colour of a panel, as before.
+
 ## 0.8.0
 
 - **`TaoEditor`: `tools` sets the toolbar**, asked by app-storyteller (its main button, «Link to…», first and apart). Groups of buttons in order, a separator between them, the first group never folds into «More»: `tools: [['ref'], ['undo', 'redo'], ['bold', 'italic']]`. A button is named by its key in the labels (`ToolName`). A button the profile does not have is skipped (and «Link to…» without `refs`), an empty group goes, a name given twice shows where it comes first, so `[['ref'], ...DEFAULT_TOOLBAR]` moves one button to the front. A button left out is only not shown: its shortcut still works; to take a feature away use the profile. Without `tools` the toolbar is as before (`DEFAULT_TOOLBAR`). New exports `DEFAULT_TOOLBAR`, types `ToolName`, `ToolbarLayout`.

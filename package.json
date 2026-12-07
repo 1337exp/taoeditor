@@ -1,6 +1,6 @@
 {
   "name": "@1337exp/taoeditor",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Embeddable rich-text editor for comments, chats, notes and articles",
   "keywords": [
     "editor",

@@ -65,6 +65,12 @@ export function mentionPlugin(hooks: MentionHooks): Plugin {
     const as = hooks.as ?? 'mention';
     let active: string | null = null; // what the host was last told, to tell it only changes
 
+    // A document replaced from outside (`setDoc`, `clear`) makes a new state, and the engine builds the plugin views
+    // again without an update: the old view goes and tells the host the trigger is over, or its list would stay up and
+    // a pick would write into the new text at the old places.
+    // Документ, заменённый снаружи (`setDoc`, `clear`), это новое состояние, и движок строит виды плагинов заново без
+    // update: старый вид уходит и говорит хосту, что триггера нет, иначе список остался бы, а выбор писал бы в новый
+    // текст по старым местам.
     return new Plugin<number | null>({
         key,
         // The place of an `@` the person dismissed with Escape: no list for it until the caret leaves that `@`.
@@ -87,6 +93,11 @@ export function mentionPlugin(hooks: MentionHooks): Plugin {
                     if (id === active) return;
                     active = id;
                     hooks.onTrigger(trigger);
+                },
+                destroy() {
+                    if (active === null) return;
+                    active = null;
+                    hooks.onTrigger(null);
                 },
             };
         },

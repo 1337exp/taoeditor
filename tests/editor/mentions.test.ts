@@ -80,6 +80,18 @@ describe('the @ trigger', () => {
         expect(ed.schema.nodes.mention).toBeUndefined();
         expect(triggers).toEqual([]);
     });
+
+    it('a document replaced from outside (setDoc, clear) ends the trigger, and the next @ starts one again', () => {
+        const { ed, last } = setup();
+        type(ed, 'a @b');
+        expect(last()?.query).toBe('b');
+        ed.setDoc({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'other text' }] }] });
+        expect(last()).toBeNull();
+        type(ed, ' @c');
+        expect(last()?.query).toBe('c');
+        ed.clear();
+        expect(last()).toBeNull();
+    });
 });
 
 describe('keys while the list is open', () => {

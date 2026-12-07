@@ -6,7 +6,7 @@
  *
  * Variables / Переменные:
  *   --te-field-bg  --te-field-text  --te-field-border  --te-field-border-focus
- *   --te-field-radius  --te-field-padding  --te-min-height  --te-max-height  --te-sticky-top  --te-placeholder  --te-spoiler-open-bg
+ *   --te-field-radius  --te-field-padding  --te-min-height  --te-max-height  --te-sticky-top  --te-sticky-bg  --te-placeholder  --te-spoiler-open-bg
  *   the lists after @ and in «Link to…»: --te-item-padding-y  --te-item-padding-x  --te-pic-size
  *   the tooltip of a ref: --te-tip-padding-y  --te-tip-padding-x
  *
@@ -52,13 +52,14 @@
     overflow-y: auto;
 }
 
-/* `sticky`: the toolbar stays on the screen while the page scrolls past the text. It needs a background of its own.
-   The popups of its buttons are inside the same bar, so they move with it. */
+/* `sticky`: the toolbar stays on the screen while the page scrolls past the text. It needs a background of its own:
+   `--te-sticky-bg`, the ground of the page it lies on (it is part of the page, not a popup over it), the colour of a
+   panel when not set. The popups of its buttons are inside the same bar, so they move with it. */
 .tao-editor-root--sticky > .tao-editor-bar {
     position: sticky;
     top: var(--te-sticky-top, 0);
     z-index: var(--te-z-sticky, 5);
-    background: var(--te-panel-bg, light-dark(#fff, #23262d));
+    background: var(--te-sticky-bg, var(--te-panel-bg, light-dark(#fff, #23262d)));
     border-bottom: 1px solid var(--te-border, light-dark(#d5d9e0, #3a3f49));
 }
 

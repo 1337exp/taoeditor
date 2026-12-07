@@ -700,7 +700,10 @@ export const TaoEditor = defineComponent({
         });
 
         // The parent changed the document: replace it, unless it is what the editor already holds (the echo of our own
-        // update:modelValue), so typing never loses the caret or the undo history.
+        // update:modelValue), so typing never loses the caret or the undo history. A popup about the old text (the list
+        // after @, «Link to…», a link, colours) goes with it: what it would change is not there any more.
+        // Родитель сменил документ: заменить, если это не эхо нашего же update:modelValue. Всплывающее про старый текст
+        // уходит вместе с ним: того, что оно поменяло бы, больше нет.
         watch(
             () => props.modelValue,
             (next) => {
@@ -708,6 +711,10 @@ export const TaoEditor = defineComponent({
                 if (!handle) return;
                 if (JSON.stringify(next ?? emptyDoc()) === JSON.stringify(handle.getDoc())) return;
                 handle.setDoc(next ?? emptyDoc());
+                closeMenus();
+                linkOpen.value = false;
+                trigger.value = null;
+                people.value = [];
             },
         );
         // These are fixed when the engine is built: rebuild, keeping the document.

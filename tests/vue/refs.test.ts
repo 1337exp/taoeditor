@@ -285,6 +285,33 @@ describe('@ with refs', () => {
         await flush();
         expect(m.model.value!.content[0].content![0]).toEqual({ type: 'mention', attrs: { id: 'u1', label: 'Ann' } });
     });
+
+    it('the parent replaces the text (a draft thrown away): the list goes, and Enter does not write into the new text', async () => {
+        const m = mount({ refs: search });
+        await nextTick();
+        type(m.engine(), 'Meet @kai');
+        await flush();
+        expect(m.host.querySelector('.tao-editor-suggest')).not.toBeNull();
+        m.model.value = kaiden;
+        await flush();
+        expect(m.host.querySelector('.tao-editor-suggest')).toBeNull();
+        press(m.engine(), 'Enter');
+        await flush();
+        expect(toPlainText(m.model.value!)).not.toContain('Kaidena');
+    });
+
+    it('the popup of «Link to…» goes too when the parent replaces the text', async () => {
+        const m = mount({ refs: search }, kaiden);
+        await nextTick();
+        select(m.engine(), 7, 9);
+        await nextTick();
+        linkButton(m.host)!.click();
+        await flush();
+        expect(popup(m.host)).not.toBeNull();
+        m.model.value = para({ type: 'text', text: 'Another text.' });
+        await flush();
+        expect(popup(m.host)).toBeNull();
+    });
 });
 
 describe('opening a ref, and the tooltip', () => {
