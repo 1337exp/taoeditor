@@ -338,8 +338,8 @@
  [
   "toolbar: list buttons show in a profile without lists",
   "src/vue/taoui/TaoEditor.ts",
-  "nodes.includes('bulletList') ?",
-  "true ?"
+  "if (nodes.includes('bulletList')) {",
+  "if (true) {"
  ],
  [
   "toolbar: indent is never disabled",
@@ -548,20 +548,20 @@
  [
   "toolbar: Align shows without the feature",
   "src/vue/taoui/TaoEditor.ts",
-  "...(features.includes('align')",
-  "...(true"
+  "if (features.includes('align')) {",
+  "if (true) {"
  ],
  [
   "toolbar: Text size shows without the mark",
   "src/vue/taoui/TaoEditor.ts",
-  "...(marks.includes('size')",
-  "...(true"
+  "if (marks.includes('size')) {",
+  "if (true) {"
  ],
  [
   "toolbar: Clear formatting shows with nothing to clear",
   "src/vue/taoui/TaoEditor.ts",
-  "marks.some((m) => m !== 'link') ?",
-  "true ?"
+  "if (marks.some((m) => m !== 'link')) buttons.clear",
+  "if (true) buttons.clear"
  ],
  [
   "style: a heading goes where it is not allowed",
@@ -602,8 +602,8 @@
  [
   "toolbar: the style button shows without headings",
   "src/vue/taoui/TaoEditor.ts",
-  "...(nodes.includes('heading')\n                    ? [tool(text.blockStyle",
-  "...(true\n                    ? [tool(text.blockStyle"
+  "if (nodes.includes('heading')) {",
+  "if (true) {"
  ],
  [
   "menus: the style popup is not closed by a press outside",
@@ -680,8 +680,8 @@
  [
   "toolbar: the table button shows without tables",
   "src/vue/taoui/TaoEditor.ts",
-  "...(nodes.includes('table') ? [tool(text.table",
-  "...(true ? [tool(text.table"
+  "if (nodes.includes('table')) {",
+  "if (true) {"
  ],
  [
   "menus: the table popup is not closed by a press outside",
@@ -776,8 +776,8 @@
  [
   "ref: the tooltip of a gone thing offers Open",
   "src/vue/taoui/TaoEditor.ts",
-  "listensOpen() && !missing",
-  "listensOpen()"
+  "(listensOpen() && !missing)\n                                ? h('div', { class: 'tao-editor-ref-tip-row' }, [\n                                      info && !missing && info.hint ? h('span', { class: 'tao-editor-ref-tip-hint' }, info.hint) : null,\n                                      listensOpen() && !missing",
+  "listensOpen()\n                                ? h('div', { class: 'tao-editor-ref-tip-row' }, [\n                                      info && !missing && info.hint ? h('span', { class: 'tao-editor-ref-tip-hint' }, info.hint) : null,\n                                      listensOpen()"
  ],
  [
   "ref: a viewer ref is a button with no listener",

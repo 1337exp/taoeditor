@@ -50,6 +50,7 @@ Imports are **by subpath**, there is no root entry: `/core` (no DOM, runs on a s
    `withoutFeatures('comment', { marks: ['bold'], nodes: ['table'], features: ['align'] })` or `defineProfile({...})`. What a profile
    leaves out is gone everywhere at once: no button, the hotkey does nothing, pasted formatting comes in as plain text, a stored
    document shows without it. A typo in a name **throws**. Pass the **same profile** to the editor, the viewer and the server.
+   To change only the toolbar (the order, the groups, a button hidden while its key still works) use `tools`, not the profile.
 4. **Mentions and refs: the `id` is a claim.** The editor only notices `@query`; the `mentions` function is yours (it returns people, now or as
    a promise). The app must check on the server that the id exists and that the author may mention it. The same for the `ref` mark
    (any words that point at something of the app: `refs`, `refInfo`, `@ref-open`): the words stay as written, only the id is added.
@@ -68,7 +69,8 @@ Imports are **by subpath**, there is no root entry: `/core` (no DOM, runs on a s
 
 - `article`: everything: all marks (colours, underline, subscript, refs...), headings 1–3, lists, quote, code block, tables, indents,
   alignment, the Undo and Redo buttons. Paragraphs have a gap (`spaced`).
-- `comment`: the bar of Reddit: bold, italic, strikethrough, superscript, size, link, spoiler, code, code block, lists, quote, table.
+- `comment`: the bar of Reddit: bold, italic, strikethrough, superscript, size, link, spoiler, code, code block, lists, quote, table,
+  mentions.
   No colours, underline, subscript, alignment, indents, Undo and Redo buttons (the keys Ctrl+Z / Ctrl+Y always work).
 - `chat`: bold, italic, strikethrough, size, link, spoiler, code, quote, code block, mentions. No superscript, lists, tables, headings,
   alignment or indents. Use `submit="enter"` (Enter sends, Shift+Enter breaks the line).

@@ -55,7 +55,13 @@ to `.tao-editor-root` or `.tao-editor` yourself.
 ## Words that point at the app's things (a book: characters, places)
 
 ```vue
-<TaoEditor v-model="chapter" profile="article" fill :refs="findInBook" :ref-info="describe" :show-refs="showLinks" @ref-open="openEntity" />
+<TaoEditor v-model="chapter" profile="article" fill :tools="tools" :refs="findInBook" :ref-info="describe" :show-refs="showLinks" @ref-open="openEntity" />
+```
+
+```ts
+import { DEFAULT_TOOLBAR } from '@1337exp/taoeditor/vue/taoui';
+
+const tools = [['ref'], ...DEFAULT_TOOLBAR] as const; // «Link to…» first, a group of its own that never folds into «More»
 ```
 
 `findInBook(query)` returns `{ id, label, hint?, icon?, avatar? }` items; `describe(id)` returns `{ label, hint?, missing? }` from what
@@ -110,6 +116,8 @@ Set `--te-*` variables for the look. The viewer `TaoEditorView` needs no TaoUI e
 - Saving `editor.getDoc()` without `normalizeDoc` on the server: the client is not trusted.
 - A different profile in the viewer than the author had: the viewer hides what its profile does not allow (a wider `article` default is used for showing).
 - Trusting a mention or ref `id` from the document.
+- Leaving a button out of `tools` to take a feature away: its key still works and pasted formatting still comes in. Take it away
+  in the profile.
 - Putting the stored JSON or its text through `v-html`: render with the viewer or `toHtml`.
 - Expecting typing or pasting to convert Markdown. For an explicit import, pass `markdownToDoc(markdown, profile)` to the editor as its document.
 - Wrapping the editor in an element with `overflow: hidden` and using `sticky`: sticky needs a scrolling ancestor that is the page or the container you mean.

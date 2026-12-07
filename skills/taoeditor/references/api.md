@@ -14,6 +14,7 @@ The editable field with a TaoUI toolbar. `v-model` is the stored document.
 | `size` | `'small' \| 'medium' \| 'large'` | ancestors (medium) | Size of the toolbar, the popups, the link row. |
 | `spaced` | `boolean` | by profile (`article` only) | A gap between paragraphs. |
 | `toolbar` | `boolean` | `true` | Show the toolbar. |
+| `tools` | `ToolbarLayout` | `DEFAULT_TOOLBAR` | Which buttons the toolbar has, in groups and in order: `[['ref'], ['undo', 'redo'], ['bold', 'italic', 'link'], ['clear']]`. A button is named by its key in the labels (`ToolName`); a separator stands between groups; the first group never folds into «More». A button the profile does not have is skipped («Link to…» also without `refs`), an empty group goes, a name given twice shows where it comes first (`[['ref'], ...DEFAULT_TOOLBAR]` moves one button to the front). A button left out is only not shown: its key still works. |
 | `floating` | `boolean` | `false` | The toolbar floats over the selection. Not with `sticky`. |
 | `sticky` | `boolean` | `false` | The toolbar stays at the top of the screen while the page scrolls (`--te-sticky-top` for a fixed header). |
 | `fill` | `boolean` | `false` | The editor takes the height of its container (a flex column or a box with a height); the field takes what the toolbar leaves and scrolls inside. Turns `sticky` off, `maxHeight` gives way. |
@@ -24,13 +25,15 @@ The editable field with a TaoUI toolbar. `v-model` is the stored document.
 | `refInfo` | `(id) => RefInfo \| null \| undefined` | | What a ref is now, for the tooltip and the «Link to…» popup: `{ label, hint?, missing? }`; `missing` or nothing says «Not found». |
 | `showRefs` | `boolean` | `true` | The dotted line under refs; `false` shows it only under the pointer (the class `tao-refs-hidden` on any ancestor does the same, also for the viewer). |
 | `emoji` | `boolean` | `false` | An emoji button in the corner (plain Unicode text). |
-| `emojiList` | `string[]` | built in | Your own emoji. |
+| `emojiList` | `string[]` | `DEFAULT_EMOJI` | Your own emoji. |
 | `readonly`, `disabled` | `boolean` | `false` | |
 | `labels` | `Partial<TaoEditorLabels>` | by the TaoUI language | Your texts, on top of `labelsRu` (TaoUI in `ru`, `ru-*`) or `labelsEn` (the rest). Both sets are exported from `/vue/taoui`. |
 
 Events: `update:modelValue(doc)`, `change(doc)`, `send(doc)` (a non-empty document), `focus`, `blur`, `ref-open(id)` (Ctrl/Cmd+click on a
 ref, or «Open» in its tooltip or popup; a plain click puts the caret).
 Exposed: `focus()`, `clear()`, `engine()` (the handle below, for tests and diagnostics).
+Also from `/vue/taoui`: `labelsEn`, `labelsRu`, `DEFAULT_TOOLBAR`, `DEFAULT_EMOJI`, the types `TaoEditorLabels`, `ToolName`, `ToolbarLayout`,
+`MentionItem`, `RefItem`, `RefInfo`.
 
 Keys (a profile without the feature has no key): Ctrl+B / I / U, Ctrl+Shift+X strikethrough, Ctrl+E code, Ctrl+Shift+P spoiler,
 Ctrl+. superscript, Ctrl+, subscript, Ctrl+Shift+L «Link to…» (with `refs`), Ctrl+Shift+7 / 8 / 9 numbered / bulleted / quote, Ctrl+Alt+0..3 normal text / headings,
@@ -83,4 +86,4 @@ Colours are stored as `#rrggbb`. Black ink and white paper in pasted HTML are ig
 ## Styling variables (`--te-*`)
 
 Read with built-in fallbacks, so the editor looks right without TaoUI. The bridge `taoui.css` maps the themed ones (colours, fonts, radii,
-shadows) to TaoUI tokens. The dotted line of a ref: `--te-ref-line`. The rows of the lists after `@` and in «Link to…»: `--te-item-padding-y`, `--te-item-padding-x` (the bridge sets them to the padding of a TaoUI control), `--te-pic-size` (the slot of a picture). The tooltip of a ref: `--te-tip-padding-y`, `--te-tip-padding-x` (the padding of a TaoUI tooltip). Sizes you set yourself: `--te-min-height`, `--te-max-height`, `--te-sticky-top`, `--te-block-gap`, `--te-z`.
+shadows) to TaoUI tokens. The dotted line of a ref: `--te-ref-line`. The rows of the lists after `@` and in «Link to…»: `--te-item-padding-y`, `--te-item-padding-x` (the bridge sets them to the padding of a TaoUI control), `--te-pic-size` (the slot of a picture). The tooltip of a ref: `--te-tip-padding-y`, `--te-tip-padding-x` (the padding of a TaoUI tooltip). Sizes you set yourself: `--te-min-height`, `--te-max-height`, `--te-sticky-top`, `--te-z-sticky` (the sticky bar over your own headers, 5 by default), `--te-block-gap`, `--te-emoji-columns`, `--te-z`. The full list is in the comment at the top of `editor.css` and `content.css`.
