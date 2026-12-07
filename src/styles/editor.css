@@ -8,6 +8,7 @@
  *   --te-field-bg  --te-field-text  --te-field-border  --te-field-border-focus
  *   --te-field-radius  --te-field-padding  --te-min-height  --te-max-height  --te-sticky-top  --te-placeholder  --te-spoiler-open-bg
  *   the lists after @ and in «Link to…»: --te-item-padding-y  --te-item-padding-x  --te-pic-size
+ *   the tooltip of a ref: --te-tip-padding-y  --te-tip-padding-x
  *
  * Редактируемое поле. Подключайте вместе с `content.css` и со стилем самого движка
  * `prosemirror-view/style/prosemirror.css`. Поле — это сам редактируемый элемент (`.tao-editor`).
@@ -135,9 +136,10 @@
 }
 /* a row of a list (the people after @, «Link to…»): as tall as a menu row; under TaoUI the bridge gives it the
    padding of a control, with the size and the density of where the editor is */
+/* centred: the slot of a picture is taller than a line, and a row aligned to the baseline puts the text at its top */
 .tao-editor-suggest-item {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.5em;
     padding: var(--te-item-padding-y, 0.5em) var(--te-item-padding-x, 0.75em);
     border-radius: calc(var(--te-panel-radius, 0.5em) - 0.15em);
@@ -305,21 +307,36 @@
     position: absolute;
     z-index: var(--te-z, 20);
     box-sizing: border-box;
-    max-width: min(22em, 100%);
+    max-width: min(20em, 100%);
     display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.25em 0.5em;
-    padding: 0.25em 0.5em;
+    flex-direction: column;
+    gap: 0.25em;
+    padding: var(--te-tip-padding-y, 0.5em) var(--te-tip-padding-x, 0.75em);
     background: var(--te-panel-bg, light-dark(#fff, #23262d));
     border: 1px solid var(--te-border, light-dark(#d5d9e0, #3a3f49));
     border-radius: var(--te-panel-radius, 0.5em);
     box-shadow: var(--te-panel-shadow, 0 4px 16px rgb(0 0 0 / 0.25));
 }
 .tao-editor-ref-tip-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-weight: 600;
 }
+.tao-editor-ref-tip-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5em;
+    min-width: 0;
+}
 .tao-editor-ref-tip-hint {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 0.875em;
     color: var(--te-text-muted, light-dark(#5b6270, #9aa1ae));
 }

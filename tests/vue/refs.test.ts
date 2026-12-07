@@ -315,6 +315,10 @@ describe('opening a ref, and the tooltip', () => {
             const tip = m.host.querySelector('.tao-editor-ref-tip')!;
             expect(tip.querySelector('.tao-editor-ref-tip-name')!.textContent).toBe('Kaiden');
             expect(tip.querySelector('.tao-editor-ref-tip-hint')!.textContent).toBe('character');
+            // the name has its own line; the kind and «Open» share the row under it
+            const row = tip.querySelector('.tao-editor-ref-tip-row')!;
+            expect([...tip.children].map((c) => c.className)).toEqual(['tao-editor-ref-tip-name', 'tao-editor-ref-tip-row']);
+            expect([...row.children].map((c) => c.textContent)).toEqual(['character', 'Open']);
             [...tip.querySelectorAll('button')].find((b) => b.textContent === 'Open')!.click();
             expect(m.opened).toEqual(['k2']);
             // a scroll takes the ref from under the pointer: the tooltip goes at once

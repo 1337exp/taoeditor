@@ -1200,10 +1200,15 @@ export const TaoEditor = defineComponent({
                             onMousedown: keepFocus,
                         },
                         [
+                            // the name on its own line, cut with an ellipsis; under it the kind and «Open» at the right
                             props.refInfo ? h('span', { class: 'tao-editor-ref-tip-name' }, missing ? text.refMissing : info!.label) : null,
-                            info && !missing && info.hint ? h('span', { class: 'tao-editor-ref-tip-hint' }, info.hint) : null,
-                            listensOpen() && !missing
-                                ? h(TaoButton, { variant: 'text', size: 'small', onClick: () => emit('ref-open', tip.id) }, () => text.refOpen)
+                            (info && !missing && info.hint) || (listensOpen() && !missing)
+                                ? h('div', { class: 'tao-editor-ref-tip-row' }, [
+                                      info && !missing && info.hint ? h('span', { class: 'tao-editor-ref-tip-hint' }, info.hint) : null,
+                                      listensOpen() && !missing
+                                          ? h(TaoButton, { variant: 'ghost', tone: 'neutral', size: toolSize, onClick: () => emit('ref-open', tip.id) }, () => text.refOpen)
+                                          : null,
+                                  ])
                                 : null,
                         ],
                     ),

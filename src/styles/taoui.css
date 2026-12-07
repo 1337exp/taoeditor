@@ -63,3 +63,9 @@
     --te-item-padding-y: var(--tao-control-padding-y);
     --te-item-padding-x: var(--tao-control-padding-x);
 }
+
+/* The tooltip of a ref: the padding of a TaoUI tooltip. */
+:where(.tao-editor-ref-tip) {
+    --te-tip-padding-y: var(--tao-space-2);
+    --te-tip-padding-x: var(--tao-space-3);
+}
