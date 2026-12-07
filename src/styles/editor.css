@@ -7,6 +7,7 @@
  * Variables / Переменные:
  *   --te-field-bg  --te-field-text  --te-field-border  --te-field-border-focus
  *   --te-field-radius  --te-field-padding  --te-min-height  --te-max-height  --te-sticky-top  --te-placeholder  --te-spoiler-open-bg
+ *   the lists after @ and in «Link to…»: --te-item-padding-y  --te-item-padding-x  --te-pic-size
  *
  * Редактируемое поле. Подключайте вместе с `content.css` и со стилем самого движка
  * `prosemirror-view/style/prosemirror.css`. Поле — это сам редактируемый элемент (`.tao-editor`).
@@ -50,8 +51,9 @@
     overflow-y: auto;
 }
 
-/* `sticky`: the toolbar stays on the screen while the page scrolls past the text. It needs a background of its own. */
-.tao-editor-root--sticky > .tao-editor-toolbar {
+/* `sticky`: the toolbar stays on the screen while the page scrolls past the text. It needs a background of its own.
+   The popups of its buttons are inside the same bar, so they move with it. */
+.tao-editor-root--sticky > .tao-editor-bar {
     position: sticky;
     top: var(--te-sticky-top, 0);
     z-index: var(--te-z-sticky, 5);
@@ -144,10 +146,16 @@
 .tao-editor-suggest-item--active {
     background: var(--te-active-bg, light-dark(#eceff4, #2f343d));
 }
-/* a picture or an icon before the name (the list of refs) */
+/* the slot of a picture or an icon before the name (the list of refs): one width in the whole list, empty where a row
+   has none, so the names start in one column */
 .tao-editor-suggest-pic {
     flex: none;
     align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--te-pic-size, 1.5rem);
+    height: var(--te-pic-size, 1.5rem);
 }
 .tao-editor-suggest-hint {
     margin-inline-start: auto;
@@ -259,20 +267,24 @@
     gap: 0.5em;
     padding: 0.5em;
 }
-/* the name starts where the text of the rows below starts */
+/* the name on a line of its own, starting where the text of the rows below starts; the actions under it, at the right */
 .tao-editor-refs-current {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 0.25em;
-    padding-inline-start: var(--te-item-padding-x, 0.75em);
 }
 .tao-editor-refs-name {
-    flex: 1 1 auto;
     min-width: 0;
+    padding-inline: var(--te-item-padding-x, 0.75em);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-weight: 600;
+}
+.tao-editor-refs-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.25em;
 }
 .tao-editor-refs-name--missing,
 .tao-editor-ref-tip--missing .tao-editor-ref-tip-name {

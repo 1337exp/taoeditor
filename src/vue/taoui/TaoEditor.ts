@@ -545,7 +545,9 @@ export const TaoEditor = defineComponent({
                 const button = pressed?.isConnected ? pressed : box.querySelector<HTMLElement>(selector);
                 const popup = box.querySelector<HTMLElement>(menu.popup);
                 if (!button || !popup) continue;
-                const area = box.getBoundingClientRect();
+                // placed in what holds it: the component, or the sticky bar with the toolbar
+                const base = popup.offsetParent instanceof HTMLElement && box.contains(popup.offsetParent) ? popup.offsetParent : box;
+                const area = base.getBoundingClientRect();
                 const at = button.getBoundingClientRect();
                 // a button in the overflow panel of the toolbar: the popup goes below the whole panel, not under the button (the panel is above it)
                 const around = button.closest('.tao-toolbar__menu')?.getBoundingClientRect() ?? at;
@@ -705,12 +707,19 @@ export const TaoEditor = defineComponent({
             };
 
             const nodes = profile.nodes as readonly string[];
-            const itemBody = (item: RefItem): (VNode | null)[] => [
-                item.avatar
-                    ? h(TaoAvatar, { src: item.avatar, name: item.label, size: 'small', class: 'tao-editor-suggest-pic' })
-                    : item.icon
-                      ? h(TaoIcon, { name: item.icon, class: 'tao-editor-suggest-pic' })
-                      : null,
+            // A row: the picture, the name, the hint. When any row of the list has a picture, every row has the slot for one,
+            // of one width (empty where there is none), so the names start in one column.
+            const hasPic = (list: readonly RefItem[]): boolean => list.some((item) => !!item.avatar || !!item.icon);
+            const itemBody = (item: RefItem, slot: boolean): (VNode | null)[] => [
+                slot
+                    ? h('span', { class: 'tao-editor-suggest-pic', 'aria-hidden': 'true' }, [
+                          item.avatar
+                              ? h(TaoAvatar, { src: item.avatar, name: item.label, size: 'small' })
+                              : item.icon
+                                ? h(TaoIcon, { name: item.icon })
+                                : null,
+                      ])
+                    : null,
                 h('span', { class: 'tao-editor-suggest-label' }, item.label),
                 item.hint ? h('span', { class: 'tao-editor-suggest-hint' }, item.hint) : null,
             ];
@@ -927,6 +936,9 @@ export const TaoEditor = defineComponent({
                     ),
                 );
             }
+            // `sticky`: the toolbar and the popups of its buttons live in one sticky bar, so the browser moves them together
+            // as the page scrolls (placed from a scroll event they would lag a frame behind and shake)
+            const stuck = props.sticky && !props.floating && !props.fill && props.toolbar;
             const showFloating = props.floating && props.toolbar && !locked && ((hasSelection && focused.value) || linkOpen.value || colorsOpen.value || alignOpen.value || sizeOpen.value || styleOpen.value || tableOpen.value || refsOpen.value);
             const children: VNode[] = [];
             if (props.floating) {
@@ -938,7 +950,7 @@ export const TaoEditor = defineComponent({
                     const left = Math.max(0, Math.min(at.x - w / 2, Math.max(0, (root.value?.clientWidth ?? 0) - w)));
                     children.push(h('div', { key: 'floating', class: 'tao-editor-floating', ref: floatEl, style: { left: `${left}px`, top: `${top}px` } }, panel));
                 }
-            } else {
+            } else if (!stuck) {
                 children.push(...panel);
             }
             // The keys matter: the host holds the engine's DOM, and without them Vue would reuse it for whatever is
@@ -1070,6 +1082,7 @@ export const TaoEditor = defineComponent({
             if (props.toolbar && refsOpen.value && marks.includes('ref') && props.refs) {
                 const current = handle?.refAt() ?? null;
                 const info = current ? (props.refInfo?.(current.id) ?? null) : null;
+                const withPic = hasPic(refItems.value);
                 const refKeys = (event: KeyboardEvent): void => {
                     const list = refItems.value;
                     if (event.key === 'Escape') {
@@ -1106,13 +1119,15 @@ export const TaoEditor = defineComponent({
                                           { class: ['tao-editor-refs-name', { 'tao-editor-refs-name--missing': !!props.refInfo && (!info || info.missing) }] },
                                           props.refInfo ? (info && !info.missing ? info.label : text.refMissing) : current.id,
                                       ),
+                                      // the actions on a row of their own, at the right: a long name keeps its line, the buttons their size
+                                      h('div', { class: 'tao-editor-refs-actions' }, [
                                       listensOpen()
-                                          ? h(TaoButton, { variant: 'text', tone: 'neutral', size: toolSize, onMousedown: keepFocus, onClick: () => emit('ref-open', current.id) }, () => text.refOpen)
+                                          ? h(TaoButton, { variant: 'ghost', tone: 'neutral', size: toolSize, onMousedown: keepFocus, onClick: () => emit('ref-open', current.id) }, () => text.refOpen)
                                           : null,
                                       h(
                                           TaoButton,
                                           {
-                                              variant: 'text',
+                                              variant: 'ghost',
                                               tone: 'neutral',
                                               size: toolSize,
                                               onMousedown: keepFocus,
@@ -1123,6 +1138,7 @@ export const TaoEditor = defineComponent({
                                           },
                                           () => text.refRemove,
                                       ),
+                                      ]),
                                   ])
                                 : null,
                             h('div', { key: 'search', ref: refsInput }, [
@@ -1157,7 +1173,7 @@ export const TaoEditor = defineComponent({
                                                   onMouseenter: () => (refChosen.value = i),
                                                   onClick: () => pickRef(item),
                                               },
-                                              itemBody(item),
+                                              itemBody(item, withPic),
                                           ),
                                       ),
                                   )
@@ -1281,7 +1297,14 @@ export const TaoEditor = defineComponent({
                     ),
                 );
             }
-            children.push(...overlays);
+            if (stuck) {
+                const fromBar = (node: VNode): boolean =>
+                    ['colors', 'align', 'size', 'style', 'refs'].includes(String(node.key)) || (node.key === 'table' && tableFrom.value === 'toolbar');
+                children.push(h('div', { key: 'bar', class: 'tao-editor-bar' }, [panel[0]!, ...overlays.filter(fromBar)]), ...panel.slice(1));
+                children.push(...overlays.filter((node) => !fromBar(node)));
+            } else {
+                children.push(...overlays);
+            }
             if (nodes.includes('table') && !locked && cellAnchor.value && (handle?.inTable() ?? false)) {
                 children.push(
                     h(TaoButton, {
@@ -1331,7 +1354,7 @@ export const TaoEditor = defineComponent({
                                     onMouseenter: () => (chosen.value = i),
                                     onClick: () => choose(item),
                                 },
-                                itemBody(item),
+                                itemBody(item, hasPic(people.value)),
                             ),
                         ),
                     ),

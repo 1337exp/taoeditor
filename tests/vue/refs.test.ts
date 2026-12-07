@@ -105,7 +105,7 @@ describe('«Link» in the toolbar', () => {
         expect(refsOf(m.model.value)).toEqual([undefined, 'k2', undefined]);
     });
 
-    it('stays under its button when the page scrolls (a sticky toolbar stays, the component moves)', async () => {
+    it('is placed again when something scrolls (here the component moved, the button did not)', async () => {
         const m = mount({ refs: search }, para({ type: 'text', text: 'Meet kaid now' }));
         await nextTick();
         select(m.engine(), 6, 10);
@@ -123,6 +123,55 @@ describe('«Link» in the toolbar', () => {
         window.dispatchEvent(new Event('scroll'));
         await flush();
         expect(popup(m.host)!.style.top).toBe('134px');
+    });
+
+    it('sticky: it lives in the sticky bar with the toolbar, so the browser moves them together (no lag on a fast scroll)', async () => {
+        const m = mount({ refs: search, sticky: true }, para({ type: 'text', text: 'Meet kaid now' }));
+        await nextTick();
+        select(m.engine(), 6, 10);
+        await nextTick();
+        linkButton(m.host)!.click();
+        await flush();
+        const bar = popup(m.host)!.parentElement!;
+        expect(bar.classList.contains('tao-editor-bar')).toBe(true);
+        expect(bar.parentElement!.classList.contains('tao-editor-root')).toBe(true);
+        expect(bar.querySelector('.tao-editor-toolbar')).not.toBeNull();
+        // the tooltip of a ref and the text stay outside the bar
+        expect(bar.querySelector('.tao-editor-host')).toBeNull();
+    });
+
+    it('the head: the name on its own line, the actions in a row under it', async () => {
+        const m = mount({ refs: search, refInfo: info, 'onRef-open': () => undefined }, kaiden);
+        await nextTick();
+        select(m.engine(), 8);
+        await nextTick();
+        linkButton(m.host)!.click();
+        await flush();
+        const head = popup(m.host)!.querySelector('.tao-editor-refs-current')!;
+        expect(head.querySelector(':scope > .tao-editor-refs-name')!.textContent).toBe('Kaiden');
+        expect([...head.querySelectorAll(':scope > .tao-editor-refs-actions > button')].map((b) => b.textContent)).toEqual(['Open', 'Unlink']);
+    });
+
+    it('when any row has a picture, every row has the slot for one (empty where there is none); with no pictures, no slots', async () => {
+        const m = mount({ refs: search }, para({ type: 'text', text: 'Meet kaid now' }));
+        await nextTick();
+        select(m.engine(), 6, 10);
+        await nextTick();
+        linkButton(m.host)!.click();
+        await flush();
+        const rows = [...popup(m.host)!.querySelectorAll('[role="option"]')];
+        expect(rows.length).toBe(2);
+        expect(rows.map((r) => r.firstElementChild!.className)).toEqual(['tao-editor-suggest-pic', 'tao-editor-suggest-pic']);
+        expect(rows.map((r) => r.firstElementChild!.childElementCount)).toEqual([1, 0]);
+
+        const plain = mount({ refs: (q: string) => search(q).map(({ icon: _, ...rest }) => rest) }, para({ type: 'text', text: 'Meet kaid now' }));
+        await nextTick();
+        select(plain.engine(), 6, 10);
+        await nextTick();
+        linkButton(plain.host)!.click();
+        await flush();
+        expect(popup(plain.host)!.querySelectorAll('[role="option"]').length).toBe(2);
+        expect(popup(plain.host)!.querySelectorAll('.tao-editor-suggest-pic').length).toBe(0);
     });
 
     it('typing in the search asks again; a click on an item chooses it; nothing found is said', async () => {
