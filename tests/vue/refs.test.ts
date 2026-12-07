@@ -294,6 +294,13 @@ describe('opening a ref, and the tooltip', () => {
         return { ...m, opened };
     };
     const span = (host: HTMLElement): HTMLElement => host.querySelector<HTMLElement>('.tao-editor .tao-ref')!;
+    const tipOf = (host: HTMLElement): HTMLElement | null => host.querySelector('.tao-editor-ref-tip');
+    // the pointer rests on the ref long enough (fake timers)
+    const hover = async (host: HTMLElement, init: MouseEventInit = {}): Promise<void> => {
+        span(host).dispatchEvent(new MouseEvent('mouseover', { bubbles: true, ...init }));
+        vi.advanceTimersByTime(300);
+        await nextTick();
+    };
 
     it('a click puts the caret; Ctrl/Cmd+click opens', async () => {
         const m = mountOpen();
@@ -310,9 +317,14 @@ describe('opening a ref, and the tooltip', () => {
         try {
             const m = mountOpen();
             await nextTick();
+            // a pointer passing over the word shows nothing; resting on it does
             span(m.host).dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+            vi.advanceTimersByTime(250);
             await nextTick();
-            const tip = m.host.querySelector('.tao-editor-ref-tip')!;
+            expect(tipOf(m.host)).toBeNull();
+            vi.advanceTimersByTime(50);
+            await nextTick();
+            const tip = tipOf(m.host)!;
             expect(tip.querySelector('.tao-editor-ref-tip-name')!.textContent).toBe('Kaiden');
             expect(tip.querySelector('.tao-editor-ref-tip-hint')!.textContent).toBe('character');
             // the name has its own line; the kind and «Open» share the row under it
@@ -325,8 +337,7 @@ describe('opening a ref, and the tooltip', () => {
             window.dispatchEvent(new Event('scroll'));
             await nextTick();
             expect(m.host.querySelector('.tao-editor-ref-tip')).toBeNull();
-            span(m.host).dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-            await nextTick();
+            await hover(m.host);
             expect(m.host.querySelector('.tao-editor-ref-tip')).not.toBeNull();
             span(m.host).dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
             vi.advanceTimersByTime(300);
@@ -338,13 +349,59 @@ describe('opening a ref, and the tooltip', () => {
     });
 
     it('a ref to something gone: «Not found» and no «Open»', async () => {
-        const m = mountOpen({ refInfo: () => undefined });
-        await nextTick();
-        span(m.host).dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-        await nextTick();
-        const tip = m.host.querySelector('.tao-editor-ref-tip')!;
-        expect(tip.classList.contains('tao-editor-ref-tip--missing')).toBe(true);
-        expect(tip.textContent).toBe('Not found');
+        vi.useFakeTimers();
+        try {
+            const m = mountOpen({ refInfo: () => undefined });
+            await nextTick();
+            await hover(m.host);
+            const tip = tipOf(m.host)!;
+            expect(tip.classList.contains('tao-editor-ref-tip--missing')).toBe(true);
+            expect(tip.textContent).toBe('Not found');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('keeps quiet while the text is worked on: a popup open, a selection, typing, a drag', async () => {
+        vi.useFakeTimers();
+        try {
+            const m = mountOpen({ refs: search });
+            await nextTick();
+            // the caret in the ref, «Link to…» open: hovering the same word adds no second card
+            select(m.engine(), 8);
+            await nextTick();
+            linkButton(m.host)!.click();
+            await flush();
+            expect(popup(m.host)).not.toBeNull();
+            await hover(m.host);
+            expect(tipOf(m.host)).toBeNull();
+            popup(m.host)!.querySelector('input')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            await flush();
+            await hover(m.host);
+            expect(tipOf(m.host)).not.toBeNull();
+            // a selection: the tooltip goes at once, and does not come while it lasts
+            select(m.engine(), 2, 4);
+            await nextTick();
+            expect(tipOf(m.host)).toBeNull();
+            await hover(m.host);
+            expect(tipOf(m.host)).toBeNull();
+            select(m.engine(), 2);
+            await nextTick();
+            await hover(m.host);
+            expect(tipOf(m.host)).not.toBeNull();
+            // a modifier alone keeps it (Ctrl/Cmd+click); a key that types takes it away
+            m.engine().view.dom.dispatchEvent(new KeyboardEvent('keydown', { key: 'Control', bubbles: true }));
+            await nextTick();
+            expect(tipOf(m.host)).not.toBeNull();
+            m.engine().view.dom.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+            await nextTick();
+            expect(tipOf(m.host)).toBeNull();
+            // a held button: a selection being dragged over the word
+            await hover(m.host, { buttons: 1 });
+            expect(tipOf(m.host)).toBeNull();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('no tooltip when the app neither describes refs nor opens them', async () => {

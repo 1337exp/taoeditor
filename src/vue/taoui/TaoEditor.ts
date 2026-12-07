@@ -140,6 +140,9 @@ const MARK_BUTTONS: readonly { mark: keyof TaoEditorLabels & string; icon: strin
     { mark: 'spoiler', icon: 'te-spoiler', shortcut: key('P', true) },
 ];
 
+/** How long the pointer rests on a ref before its tooltip shows (ms). / Сколько курсор стоит на связи до подсказки. */
+const TIP_DELAY = 300;
+
 export const TaoEditor = defineComponent({
     name: 'TaoEditor',
     props: {
@@ -451,20 +454,55 @@ export const TaoEditor = defineComponent({
             closeRefs();
         };
 
-        // The tooltip: shown under a ref the pointer is over, kept while the pointer goes over to it.
-        const showTip = (span: HTMLElement): void => {
-            const box = root.value;
-            const id = span.getAttribute('data-ref');
-            if (!box || !id) return;
+        // The tooltip: shown under a ref the pointer rests on, kept while the pointer goes over to it. It is for reading:
+        // it keeps quiet while the text is being worked on (a popup of the editor is open, the list after @ is up, some text
+        // is selected) and goes at once when that starts. It waits a moment before it shows, so a pointer passing over the
+        // words does not flash cards; from one ref to the next, with a tooltip already up, it moves at once.
+        let tipSpan: HTMLElement | null = null;
+        const tipBlocked = (): boolean =>
+            linkOpen.value ||
+            emojiOpen.value ||
+            colorsOpen.value ||
+            alignOpen.value ||
+            sizeOpen.value ||
+            styleOpen.value ||
+            tableOpen.value ||
+            refsOpen.value ||
+            !!trigger.value ||
+            !(editor.value?.view.state.selection.empty ?? true);
+        const dropTip = (): void => {
             clearTimeout(tipTimer);
-            const s = span.getBoundingClientRect();
-            const r = box.getBoundingClientRect();
-            refTip.value = { id, left: Math.max(0, s.left - r.left), top: s.bottom - r.top + 4 };
+            tipSpan = null;
+            refTip.value = null;
+        };
+        const showTip = (span: HTMLElement): void => {
+            if (!span.getAttribute('data-ref') || tipBlocked()) return;
+            clearTimeout(tipTimer);
+            if (refTip.value && tipSpan === span) return; // still over the ref it is shown for
+            tipTimer = setTimeout(
+                () => {
+                    const box = root.value;
+                    const id = span.getAttribute('data-ref');
+                    if (!box || !id || !span.isConnected || tipBlocked()) return;
+                    const s = span.getBoundingClientRect();
+                    const r = box.getBoundingClientRect();
+                    tipSpan = span;
+                    refTip.value = { id, left: Math.max(0, s.left - r.left), top: s.bottom - r.top + 4 };
+                },
+                refTip.value ? 0 : TIP_DELAY,
+            );
         };
         const hideTip = (): void => {
             clearTimeout(tipTimer);
-            tipTimer = setTimeout(() => (refTip.value = null), 250);
+            tipTimer = setTimeout(dropTip, 250);
         };
+        // the text is being worked on: no tooltip (the selection is read again on every update of the editor)
+        watch(
+            () => (tick.value, tipBlocked()),
+            (blocked) => {
+                if (blocked) dropTip();
+            },
+        );
 
         const build = (doc: Doc | null | undefined): void => {
             editor.value?.destroy();
@@ -493,6 +531,8 @@ export const TaoEditor = defineComponent({
             handle.view.dom.addEventListener('focus', () => emit('focus'));
             handle.view.dom.addEventListener('keydown', (event) => {
                 if (event.key === 'Escape') closeMenus();
+                // typing: the tooltip goes (a modifier alone keeps it: Ctrl/Cmd is the start of a Ctrl/Cmd+click)
+                if (!['Control', 'Meta', 'Shift', 'Alt'].includes(event.key)) dropTip();
                 // «Link»: Ctrl/Cmd+Shift+L. By the place of the key (the same on any layout), or by the letter and the key code: an event
                 // a tool sends may have no `code`, and its Shift may be only in the capital letter
                 const isL = event.code === 'KeyL' || event.key === 'l' || event.key === 'L' || event.keyCode === 76;
@@ -512,7 +552,8 @@ export const TaoEditor = defineComponent({
                 emit('ref-open', id);
             });
             handle.view.dom.addEventListener('mouseover', (event) => {
-                if (!props.refInfo && !listensOpen()) return;
+                // a held button is a selection being dragged: no tooltip on the way
+                if ((!props.refInfo && !listensOpen()) || event.buttons) return;
                 const span = (event.target as Element | null)?.closest?.('.tao-ref[data-ref]');
                 if (span instanceof HTMLElement) showTip(span);
             });
@@ -567,7 +608,7 @@ export const TaoEditor = defineComponent({
         const onScroll = (): void => {
             placeMenus();
             if (trigger.value) placeSuggest(trigger.value);
-            if (refTip.value) refTip.value = null;
+            if (refTip.value || tipSpan) dropTip();
         };
         onMounted(() => {
             window.addEventListener('scroll', onScroll, { capture: true, passive: true });
